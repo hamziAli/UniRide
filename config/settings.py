@@ -6,6 +6,7 @@ Configured in accordance with SRS v1.0 Sections 2.1, 2.4, 2.5, 3.3, 4.1, 5.3, 6.
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 from dotenv import load_dotenv
 
@@ -34,6 +35,21 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+if os.environ.get('VERCEL') or os.environ.get('VERCEL_URL'):
+    ALLOWED_HOSTS.append('.vercel.app')
+    for vercel_host in (os.environ.get('VERCEL_URL'), os.environ.get('VERCEL_PROJECT_PRODUCTION_URL')):
+        if vercel_host and vercel_host.strip() not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host.strip())
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+if os.environ.get('VERCEL') or os.environ.get('VERCEL_URL'):
+    if 'https://*.vercel.app' not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -46,6 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -76,10 +93,37 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database configuration (SRS DB-1, DB-3, PR-6)
+# Supports DATABASE_URL / POSTGRES_URL (e.g., Neon, Supabase, Vercel Postgres) or explicit POSTGRES_* env vars.
+DATABASE_URL = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
 DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').strip().lower()
 POSTGRES_PASSWORD = os.environ.get('POSTGRES_PASSWORD', '')
+CONN_MAX_AGE_VAL = 0 if os.environ.get('VERCEL') else 60
 
-if DB_ENGINE == 'postgresql' or (DB_ENGINE == 'auto' and POSTGRES_PASSWORD):
+if DATABASE_URL:
+    from django.db.backends.postgresql.psycopg_any import IsolationLevel
+
+    parsed = urlparse(DATABASE_URL)
+    query_params = parse_qs(parsed.query)
+    pg_options = {
+        'isolation_level': IsolationLevel.READ_COMMITTED,
+    }
+    ssl_mode = os.environ.get('POSTGRES_SSLMODE') or (query_params.get('sslmode') or [None])[0]
+    if ssl_mode:
+        pg_options['sslmode'] = ssl_mode.strip()
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed.path.lstrip('/')) or 'postgres',
+            'USER': unquote(parsed.username or ''),
+            'PASSWORD': unquote(parsed.password or ''),
+            'HOST': parsed.hostname or 'localhost',
+            'PORT': str(parsed.port or 5432),
+            'CONN_MAX_AGE': CONN_MAX_AGE_VAL,
+            'OPTIONS': pg_options,
+        }
+    }
+elif DB_ENGINE == 'postgresql' or (DB_ENGINE == 'auto' and POSTGRES_PASSWORD):
     from django.db.backends.postgresql.psycopg_any import IsolationLevel
 
     pg_options = {
@@ -96,7 +140,7 @@ if DB_ENGINE == 'postgresql' or (DB_ENGINE == 'auto' and POSTGRES_PASSWORD):
             'PASSWORD': POSTGRES_PASSWORD,
             'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
             'PORT': os.environ.get('POSTGRES_PORT', '5432'),
-            'CONN_MAX_AGE': 60,
+            'CONN_MAX_AGE': CONN_MAX_AGE_VAL,
             'OPTIONS': pg_options,
         }
     }
@@ -169,6 +213,7 @@ DATETIME_FORMAT = 'd M Y, h:i A'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_USE_FINDERS = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
