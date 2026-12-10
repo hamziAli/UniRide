@@ -1,99 +1,103 @@
 {% extends "base.html" %}
 
-{% block title %}Create Account — UniRide{% endblock %}
+{% block title %}Create Account — uniride{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <div class="ur-card p-4 p-md-5">
-            <h1 class="h3 fw-bold mb-1">Join UniRide</h1>
-            <p class="text-muted mb-4">Create an account to book verified campus rides or offer seats.</p>
+    <div class="col-12 col-md-9 col-lg-6">
+        <div class="ur-green-auth-wrap text-center">
+            <div class="ur-auth-logo mb-1">uniride</div>
+            <p class="text-white text-opacity-75 small mb-4">Join GIKI's verified ride coordination hub</p>
 
-            <div class="alert alert-info small mb-4" role="note">
-                <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
-                <strong>Responsibility &amp; Safety Notice (SR-1):</strong> Providers and travelers are solely responsible
-                for their trips and arrangements. UniRide coordinates listings and messaging only—it does not certify
-                drivers or vehicles and never processes online payments.
+            <div class="ur-sheet-card ur-form-card p-4 p-md-5 text-start">
+                <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
+                <p class="text-muted small mb-3">Choose Traveler, Provider, or both roles.</p>
+
+                <div class="alert alert-success bg-success-subtle border-success-subtle text-success-emphasis small rounded-3 mb-4" role="note">
+                    <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
+                    <strong>Safety Notice (SR-1):</strong> Providers and travelers are responsible for their trips.
+                    UniRide coordinates schedules and messaging only—it does not certify drivers or vehicles.
+                </div>
+
+                <form method="post" novalidate data-disable-on-submit="1">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 small" role="alert">
+                            {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold small">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label fw-semibold small mb-2">{{ form.role_choice.label }}</legend>
+                        <div class="d-flex flex-column gap-2 bg-light rounded-3 p-3 border">
+                            {% for radio in form.role_choice %}
+                                <div class="form-check mb-0">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label small fw-medium" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.role_choice.errors %}
+                            <div class="text-danger small mt-1">{{ form.role_choice.errors.0 }}</div>
+                        {% endif %}
+                    </fieldset>
+
+                    <div class="mb-3">
+                        <label for="{{ form.contact_preference.id_for_label }}" class="form-label fw-semibold small">{{ form.contact_preference.label }}</label>
+                        {{ form.contact_preference }}
+                        <div class="form-text">Personal phone numbers are never stored or auto-shared.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small">{{ form.password1.label }}</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small">{{ form.password2.label }}</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.pilot_consent }}
+                        <label class="form-check-label small" for="{{ form.pilot_consent.id_for_label }}">
+                            {{ form.pilot_consent.label }}
+                        </label>
+                        {% if form.pilot_consent.errors %}
+                            <div class="text-danger small mt-1">{{ form.pilot_consent.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-ur-primary w-100 py-2 fs-6">Continue</button>
+                </form>
             </div>
 
-            <form method="post" novalidate data-disable-on-submit="1">
-                {% csrf_token %}
-
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger" role="alert">
-                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
-                    </div>
-                {% endif %}
-
-                <div class="mb-3">
-                    <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">{{ form.name.label }}</label>
-                    {{ form.name }}
-                    {% if form.name.errors %}
-                        <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="mb-3">
-                    <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">{{ form.email.label }}</label>
-                    {{ form.email }}
-                    {% if form.email.errors %}
-                        <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
-                    {% endif %}
-                </div>
-
-                <fieldset class="mb-3">
-                    <legend class="form-label fw-semibold fs-6 mb-2">{{ form.role_choice.label }}</legend>
-                    <div class="d-flex flex-column gap-2">
-                        {% for radio in form.role_choice %}
-                            <div class="form-check">
-                                {{ radio.tag }}
-                                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    {% if form.role_choice.errors %}
-                        <div class="text-danger small mt-1">{{ form.role_choice.errors.0 }}</div>
-                    {% endif %}
-                </fieldset>
-
-                <div class="mb-3">
-                    <label for="{{ form.contact_preference.id_for_label }}" class="form-label fw-semibold">{{ form.contact_preference.label }}</label>
-                    {{ form.contact_preference }}
-                    <div class="form-text">Personal phone numbers are never stored or shared automatically.</div>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-12 col-sm-6">
-                        <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold">{{ form.password1.label }}</label>
-                        {{ form.password1 }}
-                        {% if form.password1.errors %}
-                            <div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold">{{ form.password2.label }}</label>
-                        {{ form.password2 }}
-                        {% if form.password2.errors %}
-                            <div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="form-check mb-4">
-                    {{ form.pilot_consent }}
-                    <label class="form-check-label small" for="{{ form.pilot_consent.id_for_label }}">
-                        {{ form.pilot_consent.label }}
-                    </label>
-                    {% if form.pilot_consent.errors %}
-                        <div class="text-danger small mt-1">{{ form.pilot_consent.errors.0 }}</div>
-                    {% endif %}
-                </div>
-
-                <button type="submit" class="btn btn-ur-primary w-100 py-2 fw-semibold">Create Account</button>
-            </form>
-
-            <p class="text-center text-muted small mt-4 mb-0">
-                Already have an account? <a href="{% url 'core:login' %}" class="fw-semibold">Log in here</a>.
+            <p class="text-white small mt-4 mb-0">
+                Already have an account? <a href="{% url 'core:login' %}" class="text-white fw-bold text-decoration-underline">Log in here</a>
             </p>
         </div>
     </div>

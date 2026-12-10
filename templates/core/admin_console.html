@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% load uniride_tags %}
 
-{% block title %}Admin Moderation Console — UniRide{% endblock %}
+{% block title %}Admin Moderation Console — uniride{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="ur-emerald-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div>
         <h1 class="h3 fw-bold mb-1">Administrative Moderation Console</h1>
-        <p class="text-muted mb-0">Verify providers, review reports with thread context, moderate accounts/listings, and inspect immutable audit logs.</p>
+        <p class="small text-white text-opacity-90 mb-0">Verify providers, review reports with thread context, moderate accounts/listings, and inspect immutable audit logs.</p>
     </div>
-    <div class="d-flex gap-2">
-        <span class="badge bg-warning text-dark px-3 py-2">{{ pending_verif_count }} Pending Verifications</span>
-        <span class="badge bg-danger px-3 py-2">{{ open_reports_count }} Open Reports</span>
+    <div class="d-flex gap-2 flex-wrap">
+        <span class="badge bg-white text-warning-emphasis rounded-pill px-3 py-2">{{ pending_verif_count }} Pending Verifications</span>
+        <span class="badge bg-white text-danger rounded-pill px-3 py-2">{{ open_reports_count }} Open Reports</span>
     </div>
 </div>
 
 <!-- 1. Provider Verification Queue (F2, F9) -->
-<section class="ur-card p-3 p-md-4 mb-4">
+<section class="ur-sheet-card p-3 p-md-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h5 fw-bold mb-0"><i class="bi bi-patch-check me-2 text-success" aria-hidden="true"></i>Provider Verification Queue</h2>
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-patch-check-fill me-2 text-success" aria-hidden="true"></i>Provider Verification Queue</h2>
         <div class="btn-group btn-group-sm" role="group" aria-label="Filter verifications">
-            <a href="?verif_status=PENDING&report_status={{ report_status }}" class="btn {% if verif_status == 'PENDING' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Pending</a>
-            <a href="?verif_status=APPROVED&report_status={{ report_status }}" class="btn {% if verif_status == 'APPROVED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Approved</a>
-            <a href="?verif_status=REJECTED&report_status={{ report_status }}" class="btn {% if verif_status == 'REJECTED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Rejected</a>
-            <a href="?verif_status=REVOKED&report_status={{ report_status }}" class="btn {% if verif_status == 'REVOKED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Revoked</a>
+            <a href="?verif_status=PENDING&report_status={{ report_status }}" class="btn {% if verif_status == 'PENDING' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Pending</a>
+            <a href="?verif_status=APPROVED&report_status={{ report_status }}" class="btn {% if verif_status == 'APPROVED' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Approved</a>
+            <a href="?verif_status=REJECTED&report_status={{ report_status }}" class="btn {% if verif_status == 'REJECTED' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Rejected</a>
+            <a href="?verif_status=REVOKED&report_status={{ report_status }}" class="btn {% if verif_status == 'REVOKED' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Revoked</a>
         </div>
     </div>
 
@@ -58,7 +58,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="badge {% if p.is_verified %}bg-success{% elif p.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                <span class="badge {% if p.is_verified %}bg-success{% elif p.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill">
                                     {{ p.get_verification_status_display }}
                                 </span>
                                 {% if p.verified_at %}
@@ -72,13 +72,13 @@
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="approve">
                                             <input type="hidden" name="check_method" value="Manual Admin Check">
-                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                            <button type="submit" class="btn btn-sm btn-success rounded-3">Approve</button>
                                         </form>
                                     {% endif %}
                                     {% if p.verification_status == 'PENDING' %}
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-outline-danger"
+                                            class="btn btn-sm btn-outline-danger rounded-3"
                                             data-confirm-action="{% url 'core:admin_verification_action' p.pk %}"
                                             data-confirm-title="Reject Verification Request"
                                             data-confirm-body="Provide a clear reason why {{ p.user.name }}'s verification request is rejected."
@@ -94,7 +94,7 @@
                                     {% if p.verification_status == 'APPROVED' %}
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-outline-danger"
+                                            class="btn btn-sm btn-outline-danger rounded-3"
                                             data-confirm-action="{% url 'core:admin_verification_action' p.pk %}"
                                             data-confirm-title="Revoke GIKI Verified Badge"
                                             data-confirm-body="Revoking verification immediately removes the badge and hides/cancels {{ p.user.name }}'s active listings."
@@ -120,24 +120,24 @@
 </section>
 
 <!-- 2. Reports Queue (F9) -->
-<section class="ur-card p-3 p-md-4 mb-4">
+<section class="ur-sheet-card p-3 p-md-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h5 fw-bold mb-0"><i class="bi bi-flag me-2 text-danger" aria-hidden="true"></i>Reports Queue</h2>
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-flag-fill me-2 text-danger" aria-hidden="true"></i>Reports Queue</h2>
         <div class="btn-group btn-group-sm" role="group" aria-label="Filter reports">
-            <a href="?verif_status={{ verif_status }}&report_status=OPEN" class="btn {% if report_status == 'OPEN' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Open</a>
-            <a href="?verif_status={{ verif_status }}&report_status=RESOLVED" class="btn {% if report_status == 'RESOLVED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Resolved</a>
-            <a href="?verif_status={{ verif_status }}&report_status=DISMISSED" class="btn {% if report_status == 'DISMISSED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Dismissed</a>
+            <a href="?verif_status={{ verif_status }}&report_status=OPEN" class="btn {% if report_status == 'OPEN' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Open</a>
+            <a href="?verif_status={{ verif_status }}&report_status=RESOLVED" class="btn {% if report_status == 'RESOLVED' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Resolved</a>
+            <a href="?verif_status={{ verif_status }}&report_status=DISMISSED" class="btn {% if report_status == 'DISMISSED' %}btn-ur-primary{% else %}btn-outline-secondary{% endif %}">Dismissed</a>
         </div>
     </div>
 
     {% if report_items %}
         <div class="d-flex flex-column gap-3">
             {% for item in report_items %}
-                <div class="border rounded p-3">
+                <div class="border rounded-4 p-3 bg-light">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                         <div>
-                            <span class="badge bg-dark me-1">{{ item.report.get_target_type_display }}</span>
-                            <span class="badge {% if item.report.status == 'OPEN' %}bg-danger{% elif item.report.status == 'RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">
+                            <span class="badge bg-dark rounded-pill me-1">{{ item.report.get_target_type_display }}</span>
+                            <span class="badge {% if item.report.status == 'OPEN' %}bg-danger{% elif item.report.status == 'RESOLVED' %}bg-success{% else %}bg-secondary{% endif %} rounded-pill">
                                 {{ item.report.get_status_display }}
                             </span>
                             <strong class="ms-2">{{ item.report.get_reason_category_display }}</strong>
@@ -151,7 +151,7 @@
                     {% endif %}
 
                     {% if item.thread_context %}
-                        <div class="bg-light border rounded p-2 mb-2 small">
+                        <div class="bg-white border rounded-3 p-2 mb-2 small">
                             <div class="fw-semibold mb-1">Surrounding Thread Context (SEC-3):</div>
                             {% for msg in item.thread_context %}
                                 <div class="{% if msg.pk == item.report.target_id %}text-danger fw-semibold{% endif %}">
@@ -169,17 +169,17 @@
                                 id="note-{{ item.report.pk }}"
                                 type="text"
                                 name="resolution_note"
-                                class="form-control form-control-sm flex-grow-1"
+                                class="form-control form-control-sm flex-grow-1 rounded-3"
                                 placeholder="Resolution / moderation note..."
                             >
-                            <button type="submit" name="action" value="resolve" class="btn btn-sm btn-success">Resolve</button>
+                            <button type="submit" name="action" value="resolve" class="btn btn-sm btn-success rounded-3">Resolve</button>
                             {% if item.target_ride_id %}
-                                <button type="submit" name="action" value="resolve_disable_ride" class="btn btn-sm btn-warning">Resolve &amp; Disable Ride</button>
+                                <button type="submit" name="action" value="resolve_disable_ride" class="btn btn-sm btn-warning rounded-3">Resolve &amp; Disable Ride</button>
                             {% endif %}
                             {% if item.target_user_id %}
-                                <button type="submit" name="action" value="resolve_disable_user" class="btn btn-sm btn-danger">Resolve &amp; Disable User</button>
+                                <button type="submit" name="action" value="resolve_disable_user" class="btn btn-sm btn-danger rounded-3">Resolve &amp; Disable User</button>
                             {% endif %}
-                            <button type="submit" name="action" value="dismiss" class="btn btn-sm btn-outline-secondary">Dismiss</button>
+                            <button type="submit" name="action" value="dismiss" class="btn btn-sm btn-outline-secondary rounded-3">Dismiss</button>
                         </form>
                     {% else %}
                         <div class="small text-muted">
@@ -205,7 +205,7 @@
                 <input type="hidden" name="ride_q" value="{{ ride_q }}">
                 <label for="admin_user_q" class="visually-hidden">Search users</label>
                 <input id="admin_user_q" type="text" name="user_q" value="{{ user_q }}" class="form-control" placeholder="Search users by name or email">
-                <button type="submit" class="btn btn-ur-navy">Search</button>
+                <button type="submit" class="btn btn-ur-primary">Search</button>
             </form>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
@@ -217,7 +217,7 @@
                                     <div class="small text-muted">{{ u.email }} &middot; {{ u.roles|join:", " }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge {% if u.is_active %}bg-success-subtle text-success-emphasis{% else %}bg-danger{% endif %}">
+                                    <span class="badge {% if u.is_active %}bg-success-subtle text-success-emphasis{% else %}bg-danger{% endif %} rounded-pill">
                                         {% if u.is_active %}Active{% else %}Disabled{% endif %}
                                     </span>
                                 </td>
@@ -226,7 +226,7 @@
                                         {% if u.is_active %}
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-outline-danger"
+                                                class="btn btn-sm btn-outline-danger rounded-3"
                                                 data-confirm-action="{% url 'core:admin_toggle_user' u.pk %}"
                                                 data-confirm-title="Disable User Account"
                                                 data-confirm-body="Disabling {{ u.name }} ends all active sessions and hides/cancels their active rides."
@@ -241,7 +241,7 @@
                                             <form method="post" action="{% url 'core:admin_toggle_user' u.pk %}">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="activate" value="1">
-                                                <button type="submit" class="btn btn-sm btn-outline-success">Enable</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-3">Enable</button>
                                             </form>
                                         {% endif %}
                                     {% endif %}
@@ -263,7 +263,7 @@
                 <input type="hidden" name="user_q" value="{{ user_q }}">
                 <label for="admin_ride_q" class="visually-hidden">Search rides</label>
                 <input id="admin_ride_q" type="text" name="ride_q" value="{{ ride_q }}" class="form-control" placeholder="Search rides by city or provider">
-                <button type="submit" class="btn btn-ur-navy">Search</button>
+                <button type="submit" class="btn btn-ur-primary">Search</button>
             </form>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
@@ -281,7 +281,7 @@
                                     {% if r.status == 'ACTIVE' or r.status == 'FULL' %}
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-outline-danger"
+                                            class="btn btn-sm btn-outline-danger rounded-3"
                                             data-confirm-action="{% url 'core:admin_disable_ride' r.pk %}"
                                             data-confirm-title="Disable Ride Listing"
                                             data-confirm-body="Disabling Ride #{{ r.pk }} will cancel all active bookings and notify affected passengers."
@@ -303,8 +303,8 @@
 </div>
 
 <!-- 4. Immutable Audit Log (SEC-9, REQ-F9.6) -->
-<section class="ur-card p-3 p-md-4">
-    <h2 class="h5 fw-bold mb-1"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Immutable Audit Log</h2>
+<section class="ur-sheet-card p-3 p-md-4">
+    <h2 class="h5 fw-bold mb-1"><i class="bi bi-journal-text me-2 text-success" aria-hidden="true"></i>Immutable Audit Log</h2>
     <p class="small text-muted mb-3">Append-only chronological record of booking state transitions and administrative decisions.</p>
     <div class="table-responsive">
         <table class="table table-sm table-striped align-middle mb-0 small">

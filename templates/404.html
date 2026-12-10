@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Page Not Found — UniRide{% endblock %}
+{% block title %}Page Not Found — uniride{% endblock %}
 {% block content %}
-<div class="ur-card p-5 text-center mx-auto" style="max-width: 540px;">
-    <i class="bi bi-signpost-split fs-1 text-primary mb-3 d-block" aria-hidden="true"></i>
+<div class="ur-sheet-card p-5 text-center mx-auto" style="max-width: 540px;">
+    <i class="bi bi-signpost-split fs-1 text-success mb-3 d-block" aria-hidden="true"></i>
     <h1 class="h3 fw-bold mb-2">Page Not Found (404)</h1>
     <p class="text-muted mb-4">We couldn't find the ride or page you're looking for.</p>
-    <a href="{% url 'core:ride_search' %}" class="btn btn-ur-primary me-2">Browse Rides</a>
-    <a href="{% url 'core:home' %}" class="btn btn-outline-secondary">Home</a>
+    <a href="{% url 'core:ride_search' %}" class="btn btn-ur-primary px-4 me-2">Browse Rides</a>
+    <a href="{% url 'core:home' %}" class="btn btn-ur-soft px-4">Home</a>
 </div>
 {% endblock %}

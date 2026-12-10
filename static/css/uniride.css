@@ -1,24 +1,28 @@
-/* UniRide: Ride-Share Hub — Custom Stylesheet (Bootstrap 5 extension) */
+/* UniRide: Ride-Share Hub — Rideo-Inspired Emerald & Mint Design System (Bootstrap 5) */
 
 :root {
-    --ur-navy: #0f2942;
-    --ur-navy-soft: #1a3b5c;
+    --ur-green: #16a34a;
+    --ur-green-bright: #22c55e;
+    --ur-green-dark: #15803d;
     --ur-teal: #0d9488;
-    --ur-teal-dark: #0f766e;
-    --ur-teal-soft: #ccfbf1;
-    --ur-bg: #f4f7fa;
+    --ur-mint: #eaf7ee;
+    --ur-mint-soft: #f3fbf6;
+    --ur-bg: #eef7f1;
     --ur-surface: #ffffff;
-    --ur-border: #e2e8f0;
+    --ur-border: #dceee2;
     --ur-text: #0f172a;
-    --ur-muted: #475569;
+    --ur-muted: #64748b;
+    --ur-shadow: 0 10px 28px rgba(21, 128, 61, 0.08);
+    --ur-shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
 }
 
 html,
 body {
     overflow-x: hidden;
     background-color: var(--ur-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2316a34a' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M0 40 L220 90 M0 150 L220 120 M60 0 L95 220 M165 0 L135 220'/%3E%3Cpath d='M20 0 L0 60 M220 35 L150 220' stroke-dasharray='4 4'/%3E%3Ccircle cx='80' cy='72' r='16'/%3E%3Ccircle cx='155' cy='135' r='22'/%3E%3C/g%3E%3C/svg%3E");
     color: var(--ur-text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Accessibility focus visibility (SRS QA-3) */
@@ -28,7 +32,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 .btn:focus-visible {
-    outline: 3px solid var(--ur-teal) !important;
+    outline: 3px solid var(--ur-green) !important;
     outline-offset: 2px !important;
     box-shadow: none !important;
 }
@@ -38,10 +42,10 @@ textarea:focus-visible,
     top: -100px;
     left: 16px;
     z-index: 2000;
-    background: var(--ur-navy);
+    background: var(--ur-green-dark);
     color: #ffffff;
     padding: 0.6rem 1rem;
-    border-radius: 0.5rem;
+    border-radius: 999px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -50,16 +54,20 @@ textarea:focus-visible,
     top: 12px;
 }
 
-/* Navbar */
+/* Top Navbar */
 .ur-navbar {
-    background: linear-gradient(135deg, var(--ur-navy) 0%, #163a5c 100%);
-    box-shadow: 0 2px 12px rgba(15, 41, 66, 0.14);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ur-border);
+    box-shadow: 0 2px 12px rgba(21, 128, 61, 0.06);
 }
 
-.ur-navbar .navbar-brand {
+.ur-brand-wordmark {
     font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #ffffff;
+    font-size: 1.45rem;
+    letter-spacing: -0.04em;
+    color: var(--ur-green-dark);
+    text-transform: lowercase;
 }
 
 .ur-brand-pill {
@@ -68,87 +76,340 @@ textarea:focus-visible,
     justify-content: center;
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: var(--ur-teal);
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--ur-green-bright), var(--ur-green));
     color: #ffffff;
-    margin-right: 0.5rem;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.28);
+    margin-right: 0.45rem;
 }
 
 .ur-navbar .nav-link {
-    color: rgba(255, 255, 255, 0.88);
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 0.45rem 0.75rem;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    padding: 0.42rem 0.85rem;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ur-navbar .nav-link:hover,
 .ur-navbar .nav-link.active {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.14);
+    color: var(--ur-green-dark);
+    background-color: var(--ur-mint);
+}
+
+.ur-icon-circle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ur-mint);
+    color: var(--ur-green-dark);
+    border: 1px solid var(--ur-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+}
+
+.ur-icon-circle-btn:hover {
+    background: #dcfce7;
+    color: var(--ur-green-dark);
+}
+
+/* Rideo Mobile Slide-out Offcanvas Menu */
+.ur-offcanvas {
+    background: linear-gradient(180deg, #f3fbf6 0%, #ffffff 42%);
+    border-right: 1px solid var(--ur-border);
+    max-width: 300px;
+}
+
+.ur-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 12px;
+    color: var(--ur-text);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.ur-drawer-link:hover,
+.ur-drawer-link.active {
+    background-color: #dcfce7;
+    color: var(--ur-green-dark);
+}
+
+.ur-drawer-link i {
+    color: var(--ur-green);
+    font-size: 1.05rem;
 }
 
 /* Primary Buttons */
 .btn-ur-primary {
-    background-color: var(--ur-teal);
-    border-color: var(--ur-teal);
+    background: linear-gradient(135deg, var(--ur-green-bright) 0%, var(--ur-green) 100%);
+    border: none;
     color: #ffffff;
     font-weight: 600;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .btn-ur-primary:hover,
 .btn-ur-primary:focus {
-    background-color: var(--ur-teal-dark);
-    border-color: var(--ur-teal-dark);
+    filter: brightness(0.95);
     color: #ffffff;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.34);
 }
 
 .btn-ur-navy {
-    background-color: var(--ur-navy);
-    border-color: var(--ur-navy);
+    background-color: #0f2942;
+    border-color: #0f2942;
     color: #ffffff;
     font-weight: 600;
+    border-radius: 12px;
 }
 
 .btn-ur-navy:hover,
 .btn-ur-navy:focus {
-    background-color: var(--ur-navy-soft);
-    border-color: var(--ur-navy-soft);
+    background-color: #163a5c;
+    border-color: #163a5c;
     color: #ffffff;
+}
+
+.btn-ur-soft {
+    background-color: var(--ur-mint);
+    color: var(--ur-green-dark);
+    border: 1px solid #bbf7d0;
+    font-weight: 600;
+    border-radius: 12px;
+}
+
+.btn-ur-soft:hover {
+    background-color: #dcfce7;
+    color: var(--ur-green-dark);
 }
 
 /* Cards & Surfaces */
 .ur-card {
     background-color: var(--ur-surface);
     border: 1px solid var(--ur-border);
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    border-radius: 20px;
+    box-shadow: var(--ur-shadow-sm);
+}
+
+.ur-sheet-card {
+    background-color: var(--ur-surface);
+    border: 1px solid var(--ur-border);
+    border-radius: 24px;
+    box-shadow: var(--ur-shadow);
 }
 
 .ur-ride-card {
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .ur-ride-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 41, 66, 0.08);
-    border-color: #cbd5e1;
+    box-shadow: 0 12px 26px rgba(22, 163, 74, 0.12);
+    border-color: #86efac;
 }
 
-/* Hero Banner */
-.ur-hero {
-    background: linear-gradient(135deg, var(--ur-navy) 0%, #143d59 55%, #0f766e 100%);
+/* Rideo Green Textured Auth Screen (Row 1 of reference) */
+.ur-green-auth-wrap {
+    background-color: #16a34a;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'%3E%3Cpath d='M0 55 L240 100 M0 175 L240 130 M75 0 L105 240 M180 0 L150 240'/%3E%3Ccircle cx='120' cy='120' r='36'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(155deg, #22c55e 0%, #15803d 100%);
+    border-radius: 28px;
+    padding: 2.25rem 1.25rem;
+    box-shadow: 0 18px 40px rgba(21, 128, 61, 0.25);
+}
+
+.ur-auth-logo {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
     color: #ffffff;
-    border-radius: 18px;
-    padding: 2.25rem;
-    box-shadow: 0 12px 30px rgba(15, 41, 66, 0.15);
+    text-transform: lowercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
 }
 
-@media (max-width: 576px) {
-    .ur-hero {
-        padding: 1.4rem 1.1rem;
-        border-radius: 14px;
-    }
+/* Input Icon Styling */
+.ur-form-card .form-control,
+.ur-form-card .form-select {
+    border-radius: 12px;
+    border-color: #d1e7d8;
+    padding: 0.62rem 0.9rem;
+    background-color: #fbfefc;
+}
+
+.ur-form-card .form-control:focus,
+.ur-form-card .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--ur-green);
+}
+
+/* Stylized Static Route Banner (SRS X2 compliant - no live GPS/Maps API) */
+.ur-route-canvas {
+    position: relative;
+    background-color: #e6f4ea;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Cg fill='none' stroke='%2316a34a' stroke-opacity='0.14' stroke-width='2'%3E%3Cpath d='M0 40 L300 95 M0 130 L300 85 M65 0 L110 200 M210 0 L175 200'/%3E%3Cpath d='M30 200 L140 0 M260 200 L295 40' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, #dcfce7 0%, #f0fdf4 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.ur-radar-ring {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: rgba(34, 197, 94, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ur-radar-core {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ur-green);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+}
+
+/* Route Dot Connector */
+.ur-route-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.ur-route-steps::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-left: 2px dashed #86efac;
+}
+
+.ur-route-dot-origin,
+.ur-route-dot-dest {
+    position: relative;
+}
+
+.ur-route-dot-origin::before {
+    content: "";
+    position: absolute;
+    left: -1.5rem;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ur-green);
+    border: 3px solid #dcfce7;
+}
+
+.ur-route-dot-dest::before {
+    content: "";
+    position: absolute;
+    left: -1.5rem;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: #0f2942;
+    border: 3px solid #dbeafe;
+}
+
+/* Emerald Summary Banner inside Ride Detail / Vehicle Sheet (Row 3 of reference) */
+.ur-emerald-banner {
+    background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 1.25rem 1.4rem;
+    box-shadow: 0 10px 24px rgba(21, 128, 61, 0.22);
+}
+
+/* Vehicle Badge Box */
+.ur-vehicle-tile {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--ur-mint);
+    color: var(--ur-green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    flex-shrink: 0;
+}
+
+/* Avatar Circle */
+.ur-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e, #0d9488);
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+}
+
+.ur-avatar-lg {
+    width: 78px;
+    height: 78px;
+    font-size: 1.75rem;
+    border: 4px solid #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Profile Gradient Header (Bottom-Left screen of reference) */
+.ur-profile-hero {
+    background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+    border-radius: 24px;
+    color: #ffffff;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 12px 30px rgba(13, 148, 136, 0.22);
+}
+
+/* Segmented Tabs (Ride History / Bookings) */
+.ur-segment-nav {
+    display: inline-flex;
+    background: #ffffff;
+    border: 1px solid var(--ur-border);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.ur-segment-nav .nav-link {
+    border-radius: 999px;
+    color: var(--ur-muted);
+    font-weight: 600;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.9rem;
+}
+
+.ur-segment-nav .nav-link.active {
+    background: var(--ur-green);
+    color: #ffffff;
 }
 
 /* GIKI Verified Badge */
@@ -156,11 +417,11 @@ textarea:focus-visible,
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background-color: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
     border-radius: 999px;
-    padding: 0.2rem 0.6rem;
+    padding: 0.2rem 0.65rem;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
@@ -168,35 +429,36 @@ textarea:focus-visible,
 }
 
 .ur-verified-btn:hover {
-    background-color: #d1fae5;
+    background-color: #bbf7d0;
 }
 
 /* Price Pill */
 .ur-price-tag {
     font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--ur-navy);
+    font-weight: 800;
+    color: var(--ur-green-dark);
 }
 
-/* Messaging Thread */
+/* Messaging Thread (Row 4 of reference) */
 .ur-chat-box {
     max-height: 460px;
     overflow-y: auto;
-    background-color: #f8fafc;
+    background-color: var(--ur-mint-soft);
     border: 1px solid var(--ur-border);
-    border-radius: 12px;
+    border-radius: 18px;
     padding: 1rem;
 }
 
 .ur-msg-bubble {
     max-width: 82%;
-    padding: 0.7rem 0.95rem;
-    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
     word-wrap: break-word;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .ur-msg-self {
-    background-color: var(--ur-navy);
+    background: linear-gradient(135deg, var(--ur-green-bright) 0%, var(--ur-green) 100%);
     color: #ffffff;
     margin-left: auto;
     border-bottom-right-radius: 4px;
@@ -211,14 +473,14 @@ textarea:focus-visible,
 }
 
 .ur-msg-broadcast {
-    border-left: 4px solid var(--ur-teal);
+    border-left: 4px solid #0d9488;
 }
 
 /* Status pills */
 .ur-status-pill {
     font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.3rem 0.65rem;
+    padding: 0.28rem 0.68rem;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
@@ -227,7 +489,7 @@ textarea:focus-visible,
 
 .ur-footer {
     border-top: 1px solid var(--ur-border);
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.92);
     color: var(--ur-muted);
     font-size: 0.875rem;
 }

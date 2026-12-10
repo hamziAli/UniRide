@@ -160,6 +160,8 @@
         var msgUrl = bodyEl.getAttribute("data-messages-poll-url");
         var notifBadge = document.getElementById("nav-notif-badge");
         var msgBadge = document.getElementById("nav-msg-badge");
+        var mobileNotifBadge = document.getElementById("mobile-notif-badge");
+        var mobileMsgBadge = document.getElementById("mobile-msg-badge");
         var chatBox = document.getElementById("ride-chat-box");
 
         function updateBadge(badgeEl, count) {
@@ -179,6 +181,7 @@
                     .then(function (data) {
                         if (data && typeof data.unread_notifications === "number") {
                             updateBadge(notifBadge, data.unread_notifications);
+                            updateBadge(mobileNotifBadge, data.unread_notifications);
                         }
                     })
                     .catch(function () {});
@@ -201,6 +204,7 @@
                         if (!data) return;
                         if (typeof data.unread_messages === "number") {
                             updateBadge(msgBadge, data.unread_messages);
+                            updateBadge(mobileMsgBadge, data.unread_messages);
                         }
                         if (chatBox && Array.isArray(data.new_messages) && data.new_messages.length > 0) {
                             var emptyPlaceholder = document.getElementById("chat-empty-state");

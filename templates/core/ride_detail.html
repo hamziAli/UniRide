@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load uniride_tags %}
 
-{% block title %}{{ ride.origin }} to {{ ride.destination }} — UniRide{% endblock %}
+{% block title %}{{ ride.origin }} to {{ ride.destination }} — uniride{% endblock %}
 
 {% block content %}
 <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <a href="{% url 'core:ride_search' %}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Search Results (Filters Saved)
+    <a href="{% url 'core:ride_search' %}" class="btn btn-sm btn-white bg-white border rounded-pill px-3 shadow-sm">
+        <i class="bi bi-arrow-left me-1 text-success" aria-hidden="true"></i>Back to Search Results (Filters Saved)
     </a>
     {% if user.is_authenticated %}
-        <a href="{% url 'core:file_report' 'RIDE' ride.pk %}" class="btn btn-sm btn-outline-danger">
+        <a href="{% url 'core:file_report' 'RIDE' ride.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
             <i class="bi bi-flag me-1" aria-hidden="true"></i>Report Ride
         </a>
     {% endif %}
@@ -17,70 +17,67 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-7">
-        <div class="ur-card p-4 mb-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div>
-                    <span class="ur-status-pill {{ ride.status|ride_badge_class }} mb-2">
-                        {{ ride.get_status_display }}
-                    </span>
-                    <h1 class="h3 fw-bold mb-1">{{ ride.origin }} &rarr; {{ ride.destination }}</h1>
-                </div>
-                <div class="text-end">
-                    <div class="fs-4 fw-bold text-dark">{{ ride.price_per_seat|rs_seat }}</div>
-                    <div class="small text-muted">Offline payment only</div>
-                </div>
+        <!-- Stylized Route Schematic Header (SRS X2 compliant: no live GPS/maps API) -->
+        <div class="ur-route-canvas p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="ur-status-pill {{ ride.status|ride_badge_class }} bg-white">
+                    {{ ride.get_status_display }}
+                </span>
+                <span class="badge bg-white text-dark border rounded-pill px-3 py-1">
+                    <i class="bi bi-car-front-fill text-success me-1" aria-hidden="true"></i>{{ ride.vehicle_type }}
+                </span>
             </div>
 
-            <div class="row g-3 py-3 border-top border-bottom my-3">
-                <div class="col-12 col-sm-6">
-                    <div class="small text-muted">Campus / Pickup Point</div>
-                    <div class="fw-semibold"><i class="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true"></i>{{ ride.pickup_point }}</div>
-                </div>
-                <div class="col-12 col-sm-6">
-                    <div class="small text-muted">Departure Date &amp; Time</div>
-                    <div class="fw-semibold"><i class="bi bi-calendar-event text-primary me-1" aria-hidden="true"></i>{{ ride.departure|pkt_datetime }}</div>
-                </div>
-                <div class="col-12 col-sm-6">
-                    <div class="small text-muted">Vehicle Type</div>
-                    <div class="fw-semibold"><i class="bi bi-car-front me-1" aria-hidden="true"></i>{{ ride.vehicle_type }}</div>
-                </div>
-                <div class="col-12 col-sm-6">
-                    <div class="small text-muted">Remaining Seats</div>
-                    <div class="fw-semibold">
-                        {{ ride.remaining_seats }} available (of {{ ride.capacity }} total, {{ ride.confirmed_seats }} confirmed)
+            <h1 class="h3 fw-bold mb-3">{{ ride.origin }} &rarr; {{ ride.destination }}</h1>
+
+            <div class="bg-white rounded-4 p-3 border border-success-subtle shadow-sm">
+                <div class="ur-route-steps">
+                    <div class="ur-route-dot-origin">
+                        <div class="small text-muted">Pickup Point &amp; Departure</div>
+                        <div class="fw-bold">{{ ride.pickup_point }} &middot; {{ ride.departure|pkt_datetime }}</div>
+                    </div>
+                    <div class="ur-route-dot-dest">
+                        <div class="small text-muted">Destination &amp; Seat Availability</div>
+                        <div class="fw-bold">{{ ride.destination }} &middot; {{ ride.remaining_seats }} of {{ ride.capacity }} seat(s) left</div>
                     </div>
                 </div>
             </div>
+        </div>
 
+        <div class="ur-card p-4 mb-4">
             {% if ride.notes %}
-                <div class="mb-3">
+                <div class="mb-3 pb-3 border-bottom">
                     <div class="small text-muted fw-semibold mb-1">Provider Trip Notes</div>
                     <p class="mb-0">{{ ride.notes }}</p>
                 </div>
             {% endif %}
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
-                <div>
-                    <div class="small text-muted">Ride Provider</div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
-                        <span class="fw-bold">{{ ride.provider.name }}</span>
-                        {% include "includes/verified_badge.html" with provider=ride.provider %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="ur-avatar" style="width: 48px; height: 48px; font-size: 1.15rem;">
+                        {{ ride.provider.name|slice:":1"|upper }}
                     </div>
-                    <div class="small text-muted mt-1">
-                        Preferred contact: {{ ride.provider.contact_preference }}
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="fw-bold fs-6">{{ ride.provider.name }}</span>
+                            {% include "includes/verified_badge.html" with provider=ride.provider %}
+                        </div>
+                        <div class="small text-muted mt-1">
+                            Preferred contact: {{ ride.provider.contact_preference }}
+                        </div>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     {% if user.is_authenticated and not is_owner %}
-                        <a href="{% url 'core:ride_message_start' ride.pk %}" class="btn btn-outline-primary">
+                        <a href="{% url 'core:ride_message_start' ride.pk %}" class="btn btn-ur-soft btn-sm px-3">
                             <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message Provider
                         </a>
-                        <a href="{% url 'core:file_report' 'USER' ride.provider_id %}" class="btn btn-outline-secondary">
+                        <a href="{% url 'core:file_report' 'USER' ride.provider_id %}" class="btn btn-outline-secondary btn-sm rounded-3">
                             <i class="bi bi-flag me-1" aria-hidden="true"></i>Report Provider
                         </a>
                     {% elif not user.is_authenticated %}
-                        <a href="{% url 'core:login' %}?next={{ request.path }}" class="btn btn-outline-primary">
-                            <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Log in to Message Provider
+                        <a href="{% url 'core:login' %}?next={{ request.path }}" class="btn btn-ur-soft btn-sm px-3">
+                            <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Log in to Message
                         </a>
                     {% endif %}
                 </div>
@@ -89,7 +86,7 @@
 
         {% if schedule_history %}
             <div class="ur-card p-4">
-                <h2 class="h6 fw-bold mb-2"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Schedule &amp; Pickup Change History</h2>
+                <h2 class="h6 fw-bold mb-2"><i class="bi bi-clock-history text-success me-1" aria-hidden="true"></i>Schedule &amp; Pickup Change History</h2>
                 <ul class="list-unstyled small text-muted mb-0">
                     {% for h in schedule_history %}
                         <li class="mb-2 pb-2 border-bottom">
@@ -108,29 +105,42 @@
     </div>
 
     <div class="col-12 col-lg-5">
-        <div class="ur-card p-4">
+        <!-- Rideo Emerald Fare Summary Header + White Action Sheet -->
+        <div class="ur-emerald-banner mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-white text-opacity-75">Per-Seat Agreed Fare</div>
+                    <div class="fs-3 fw-bold">{{ ride.price_per_seat|rs_seat }}</div>
+                </div>
+                <span class="badge bg-white text-success-emphasis rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-cash me-1" aria-hidden="true"></i>Offline Cash Only
+                </span>
+            </div>
+        </div>
+
+        <div class="ur-sheet-card ur-form-card p-4">
             <h2 class="h5 fw-bold mb-3">Reserve Seats</h2>
 
             {% if not user.is_authenticated %}
-                <p class="text-muted">Log in or create an account to request seats on this ride.</p>
-                <a href="{% url 'core:login' %}?next={{ request.path }}" class="btn btn-ur-primary w-100 mb-2">Log In to Request Seats</a>
-                <a href="{% url 'core:register' %}" class="btn btn-outline-secondary w-100">Create Account</a>
+                <p class="text-muted small">Log in or create an account to request seats on this ride.</p>
+                <a href="{% url 'core:login' %}?next={{ request.path }}" class="btn btn-ur-primary w-100 mb-2 py-2">Log In to Request Seats</a>
+                <a href="{% url 'core:register' %}" class="btn btn-ur-soft w-100">Create Account</a>
             {% elif is_owner %}
-                <div class="alert alert-info mb-3">
+                <div class="alert alert-success bg-success-subtle border-success-subtle text-success-emphasis rounded-4 mb-3 small">
                     You are the provider for this ride (BR-6: providers cannot book their own ride).
                 </div>
-                <a href="{% url 'core:provider_dashboard' %}" class="btn btn-ur-navy w-100">Manage on Provider Dashboard</a>
+                <a href="{% url 'core:provider_dashboard' %}" class="btn btn-ur-navy w-100 py-2">Manage on Provider Dashboard</a>
             {% elif existing_booking %}
-                <div class="alert alert-success mb-3">
+                <div class="alert alert-success rounded-4 mb-3">
                     <div class="fw-bold mb-1">Active Booking Status: {{ existing_booking.get_status_display }}</div>
-                    <div>
+                    <div class="small">
                         Seats: {{ existing_booking.seats }} &middot; Agreed Fare: {{ existing_booking.agreed_price_per_seat|rs_seat }}
                         (Total: {{ existing_booking.agreed_total|rs_total }})
                     </div>
                 </div>
-                <a href="{% url 'core:my_bookings' %}" class="btn btn-ur-navy w-100">Go to My Bookings</a>
+                <a href="{% url 'core:my_bookings' %}" class="btn btn-ur-primary w-100 py-2">Go to My Bookings</a>
             {% elif not ride.is_bookable %}
-                <div class="alert alert-warning mb-0">
+                <div class="alert alert-warning rounded-4 mb-0">
                     This ride is currently <strong>{{ ride.get_status_display }}</strong> and cannot accept new bookings.
                 </div>
             {% else %}
@@ -138,38 +148,37 @@
                     {% csrf_token %}
 
                     <div class="mb-3">
-                        <label for="{{ booking_form.seats.id_for_label }}" class="form-label fw-semibold">{{ booking_form.seats.label }}</label>
+                        <label for="{{ booking_form.seats.id_for_label }}" class="form-label fw-semibold small">{{ booking_form.seats.label }}</label>
                         {{ booking_form.seats }}
                         <div class="form-text">Up to {{ booking_form.max_seats }} seat(s) per request.</div>
                     </div>
 
-                    <div class="bg-light border rounded p-3 mb-3">
+                    <div class="bg-light border border-success-subtle rounded-4 p-3 mb-3">
                         <div class="d-flex justify-content-between small text-muted mb-1">
                             <span>Per-seat fare</span>
                             <span>{{ ride.price_per_seat|rs_seat }}</span>
                         </div>
-                        <div class="d-flex justify-content-between fw-bold fs-5">
+                        <div class="d-flex justify-content-between fw-bold fs-5 text-success-emphasis">
                             <span>Estimated Total</span>
                             <span id="booking-total-preview" data-price-per-seat="{{ ride.price_per_seat }}">
                                 {{ ride.price_per_seat|rs_total }}
                             </span>
                         </div>
                         <div class="small text-muted mt-2">
-                            <i class="bi bi-cash me-1" aria-hidden="true"></i>
-                            <strong>Offline Payment:</strong> Pay the provider directly in person. UniRide never collects money online.
+                            <strong>Offline Payment:</strong> Pay the provider directly in person. UniRide never handles online payments or cards.
                         </div>
                     </div>
 
-                    <div class="alert alert-light border small mb-3">
+                    <div class="alert alert-light border rounded-4 small mb-3">
                         <div class="fw-semibold mb-1">Responsibility &amp; Cancellation Terms (SR-1, SR-5)</div>
                         <ul class="mb-0 ps-3">
-                            <li>Pending requests do not reserve seats until the provider clicks Accept.</li>
-                            <li>You may cancel freely at least {{ UNIRIDE_CANCELLATION_CUTOFF_HOURS }} hours before departure.</li>
+                            <li>Pending requests reserve seats only once accepted by the provider.</li>
+                            <li>Free cancellation up to {{ UNIRIDE_CANCELLATION_CUTOFF_HOURS }} hours before departure.</li>
                             <li>Providers and travelers are responsible for their journey; UniRide does not certify vehicles or drivers.</li>
                         </ul>
                     </div>
 
-                    <button type="submit" class="btn btn-ur-primary w-100 py-2 fw-semibold">
+                    <button type="submit" class="btn btn-ur-primary w-100 py-2 fs-6">
                         <i class="bi bi-send-check me-1" aria-hidden="true"></i>Request to Book
                     </button>
                 </form>

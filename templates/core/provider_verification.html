@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% load uniride_tags %}
 
-{% block title %}GIKI Provider Verification — UniRide{% endblock %}
+{% block title %}Provider Verification — uniride{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-        <div class="ur-card p-4 p-md-5">
+        <div class="ur-sheet-card ur-form-card p-4 p-md-5">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div>
-                    <h1 class="h3 fw-bold mb-1">Provider Community Verification</h1>
+                    <h1 class="h3 fw-bold mb-1">Community Verification</h1>
                     <p class="text-muted mb-0">Required before publishing ride listings (BR-2).</p>
                 </div>
                 {% include "includes/verified_badge.html" with provider=user %}
             </div>
 
             {% if provider_profile %}
-                <div class="alert {% if provider_profile.is_verified %}alert-success{% elif provider_profile.verification_status == 'PENDING' %}alert-warning{% else %}alert-danger{% endif %} mb-4">
+                <div class="alert {% if provider_profile.is_verified %}alert-success{% elif provider_profile.verification_status == 'PENDING' %}alert-warning{% else %}alert-danger{% endif %} rounded-4 mb-4">
                     <div class="fw-bold mb-1">
                         Status: {{ provider_profile.get_verification_status_display }}
                     </div>
@@ -51,7 +51,7 @@
                                 <form method="post">
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="send_email_link">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Send Verification Link</button>
+                                    <button type="submit" class="btn btn-sm btn-ur-soft">Send Verification Link</button>
                                 </form>
                             {% endif %}
                         </div>
@@ -59,10 +59,10 @@
                 {% endif %}
             {% endif %}
 
-            <div class="alert alert-light border small mb-4">
-                <i class="bi bi-shield-lock me-1 text-primary" aria-hidden="true"></i>
-                <strong>Privacy Rule (SEC-7):</strong> Do <strong>not</strong> upload or type CNIC / ID card numbers,
-                driver licence documents, or student registration numbers. Only your name, institutional/work email,
+            <div class="alert alert-success bg-success-subtle border-success-subtle text-success-emphasis small rounded-4 mb-4">
+                <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
+                <strong>Privacy Rule (SEC-7):</strong> Do <strong>not</strong> upload or enter CNIC / ID card numbers,
+                licence documents, or student registration numbers. Only your name, institutional/work email,
                 and service type are used.
             </div>
 
@@ -70,7 +70,7 @@
                 {% csrf_token %}
 
                 <div class="mb-3">
-                    <label for="{{ form.provider_type.id_for_label }}" class="form-label fw-semibold">{{ form.provider_type.label }}</label>
+                    <label for="{{ form.provider_type.id_for_label }}" class="form-label fw-semibold small">{{ form.provider_type.label }}</label>
                     {{ form.provider_type }}
                     {% if form.provider_type.errors %}
                         <div class="text-danger small mt-1">{{ form.provider_type.errors.0 }}</div>
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="{{ form.institutional_email.id_for_label }}" class="form-label fw-semibold">{{ form.institutional_email.label }}</label>
+                    <label for="{{ form.institutional_email.id_for_label }}" class="form-label fw-semibold small">{{ form.institutional_email.label }}</label>
                     {{ form.institutional_email }}
                     <div class="form-text">{{ form.institutional_email.help_text }}</div>
                     {% if form.institutional_email.errors %}
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="{{ form.service_description.id_for_label }}" class="form-label fw-semibold">{{ form.service_description.label }}</label>
+                    <label for="{{ form.service_description.id_for_label }}" class="form-label fw-semibold small">{{ form.service_description.label }}</label>
                     {{ form.service_description }}
                     <div class="form-text">{{ form.service_description.help_text }}</div>
                     {% if form.service_description.errors %}
@@ -95,7 +95,7 @@
                     {% endif %}
                 </div>
 
-                <button type="submit" class="btn btn-ur-primary">
+                <button type="submit" class="btn btn-ur-primary px-4">
                     {% if provider_profile %}Resubmit Verification Request{% else %}Submit Verification Request{% endif %}
                 </button>
             </form>

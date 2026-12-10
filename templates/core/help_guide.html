@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}User Guide &amp; Safety Terms — UniRide{% endblock %}
+{% block title %}User Guide &amp; Safety Terms — uniride{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-9">
-        <div class="ur-card p-4 p-md-5">
-            <h1 class="h3 fw-bold mb-2">UniRide User Guide</h1>
-            <p class="text-muted mb-4">Quick one-page reference for travelers, verified providers, and campus moderators (SRS Section 2.6).</p>
+        <div class="ur-sheet-card p-4 p-md-5">
+            <h1 class="h3 fw-bold mb-2">uniride User Guide</h1>
+            <p class="text-muted small mb-4">Quick one-page reference for travelers, verified providers, and campus moderators (SRS Section 2.6).</p>
 
             <div class="row g-4">
                 <div class="col-12 col-md-6">
-                    <h2 class="h5 fw-bold text-primary">1. Join a Ride (Travelers)</h2>
+                    <h2 class="h5 fw-bold text-success">1. Join a Ride (Travelers)</h2>
                     <ul class="small mb-0">
                         <li>Open <strong>Join a Ride</strong> to filter by campus pickup point (<em>GIKI Main Gate</em>, <em>Academic Block</em>, <em>Hostels</em>, or custom), destination, departure date/time (PKT), and maximum fare.</li>
                         <li>Your selected filters remain saved when viewing ride details or navigating back.</li>
@@ -20,7 +20,7 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <h2 class="h5 fw-bold text-primary">2. Post a Ride (Verified Providers)</h2>
+                    <h2 class="h5 fw-bold text-success">2. Post a Ride (Verified Providers)</h2>
                     <ul class="small mb-0">
                         <li>Providers must submit a community verification request and earn the <strong>GIKI Verified</strong> badge before publishing listings.</li>
                         <li>From the <strong>Provider Dashboard</strong>, manage multiple active listings, review pending seat requests atomically, and broadcast pickup updates to confirmed passengers.</li>
@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <h2 class="h5 fw-bold text-primary">3. Pending vs. Confirmed &amp; Pricing</h2>
+                    <h2 class="h5 fw-bold text-success">3. Pending vs. Confirmed &amp; Pricing</h2>
                     <ul class="small mb-0">
                         <li><strong>Pending</strong> requests do not lock seats; only <strong>Confirmed</strong> bookings consume vehicle capacity.</li>
                         <li>Fares are always shown in whole Pakistani Rupees with <strong>/ seat</strong> (e.g. <code>Rs. 1,500 / seat</code>).</li>
@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <h2 class="h5 fw-bold text-primary">4. Cancellation &amp; Verification Scope</h2>
+                    <h2 class="h5 fw-bold text-success">4. Cancellation &amp; Verification Scope</h2>
                     <ul class="small mb-0">
                         <li>Travelers may cancel pending or confirmed bookings before departure (free cancellation up to {{ UNIRIDE_CANCELLATION_CUTOFF_HOURS }} hours prior).</li>
                         <li>Providers cancelling a confirmed booking must state a reason visible to the traveler.</li>
@@ -47,7 +47,7 @@
                 </div>
             </div>
 
-            <div class="alert alert-warning small mt-4 mb-0">
+            <div class="alert alert-warning rounded-4 small mt-4 mb-0">
                 <strong>Legal &amp; Non-Endorsement Disclaimer (LG-5):</strong> UniRide (GIKI Ride-Share Hub) is a student coordination tool and is not officially endorsed by or affiliated with the institute. Never share ID card images, registration numbers, or financial credentials inside the application.
             </div>
         </div>

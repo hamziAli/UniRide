@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% load uniride_tags %}
 
-{% block title %}Ride Thread — {{ ride.origin }} to {{ ride.destination }} — UniRide{% endblock %}
+{% block title %}Ride Chat — {{ ride.origin }} to {{ ride.destination }} — uniride{% endblock %}
 
 {% block content %}
 <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <a href="{% url 'core:messages_inbox' %}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All Messages
+    <a href="{% url 'core:messages_inbox' %}" class="btn btn-sm btn-white bg-white border rounded-pill px-3 shadow-sm">
+        <i class="bi bi-arrow-left me-1 text-success" aria-hidden="true"></i>All Messages
     </a>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'core:ride_detail' ride.pk %}" class="btn btn-sm btn-outline-primary">View Ride</a>
-        <a href="{% url 'core:file_report' 'USER' other_user.pk %}" class="btn btn-sm btn-outline-danger">
+        <a href="{% url 'core:ride_detail' ride.pk %}" class="btn btn-sm btn-ur-soft rounded-pill px-3">View Ride</a>
+        <a href="{% url 'core:file_report' 'USER' other_user.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
             <i class="bi bi-flag me-1" aria-hidden="true"></i>Report {{ other_user.name }}
         </a>
         <form method="post" action="{% url 'core:toggle_block_user' other_user.pk %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.path }}">
-            <button type="submit" class="btn btn-sm {% if user_has_blocked_other %}btn-warning{% else %}btn-outline-secondary{% endif %}">
+            <button type="submit" class="btn btn-sm rounded-pill px-3 {% if user_has_blocked_other %}btn-warning{% else %}btn-outline-secondary{% endif %}">
                 <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
                 {% if user_has_blocked_other %}Unblock User{% else %}Block Messages{% endif %}
             </button>
@@ -24,26 +24,27 @@
     </div>
 </div>
 
-<div class="ur-card p-3 p-md-4 mb-3">
+<div class="ur-sheet-card p-3 p-md-4 mb-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
-        <div>
-            <h1 class="h4 fw-bold mb-1">{{ ride.origin }} &rarr; {{ ride.destination }}</h1>
-            <div class="small text-muted">
-                Departure: <strong>{{ ride.departure|pkt_datetime }}</strong> &middot;
-                Pickup: <strong>{{ ride.pickup_point }}</strong> &middot;
-                Chatting with <strong>{{ other_user.name }}</strong>
+        <div class="d-flex align-items-center gap-3">
+            <div class="ur-avatar" style="width: 46px; height: 46px;">{{ other_user.name|slice:":1"|upper }}</div>
+            <div>
+                <h1 class="h5 fw-bold mb-0">{{ other_user.name }}</h1>
+                <div class="small text-muted">
+                    {{ ride.origin }} &rarr; {{ ride.destination }} &middot; {{ ride.departure|pkt_datetime }} &middot; Pickup: <strong>{{ ride.pickup_point }}</strong>
+                </div>
             </div>
         </div>
         <span class="ur-status-pill {{ ride.status|ride_badge_class }}">{{ ride.get_status_display }}</span>
     </div>
 
     {% if ride.is_chat_read_only %}
-        <div class="alert alert-secondary small mb-3" role="note">
+        <div class="alert alert-secondary rounded-4 small mb-3" role="note">
             <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
             This ride is <strong>{{ ride.get_status_display }}</strong>. This conversation is now read-only.
         </div>
     {% elif blocked_either_way %}
-        <div class="alert alert-warning small mb-3" role="note">
+        <div class="alert alert-warning rounded-4 small mb-3" role="note">
             <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>
             Messaging is currently blocked between you and {{ other_user.name }}.
         </div>
@@ -89,15 +90,15 @@
     </div>
 
     {% if not ride.is_chat_read_only and not blocked_either_way %}
-        <form method="post" novalidate data-disable-on-submit="1">
+        <form method="post" class="ur-form-card" novalidate data-disable-on-submit="1">
             {% csrf_token %}
             {% if form.non_field_errors %}
-                <div class="alert alert-danger small" role="alert">
+                <div class="alert alert-danger rounded-3 small" role="alert">
                     {% for err in form.non_field_errors %}{{ err }}{% endfor %}
                 </div>
             {% endif %}
             <div class="mb-2">
-                <label for="{{ form.body.id_for_label }}" class="form-label fw-semibold">{{ form.body.label }}</label>
+                <label for="{{ form.body.id_for_label }}" class="form-label fw-semibold small">{{ form.body.label }}</label>
                 {{ form.body }}
                 {% if form.body.errors %}
                     <div class="text-danger small mt-1">{{ form.body.errors.0 }}</div>
@@ -105,8 +106,8 @@
             </div>
             <div class="d-flex justify-content-between align-items-center">
                 <span id="msg-char-counter" class="small text-muted">0 / 1000</span>
-                <button type="submit" class="btn btn-ur-primary">
-                    <i class="bi bi-send me-1" aria-hidden="true"></i>Send Message
+                <button type="submit" class="btn btn-ur-primary px-4">
+                    <i class="bi bi-send-fill me-1" aria-hidden="true"></i>Send
                 </button>
             </div>
         </form>
