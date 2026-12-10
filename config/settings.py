@@ -80,6 +80,14 @@ DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').strip().lower()
 POSTGRES_PASSWORD = os.environ.get('POSTGRES_PASSWORD', '')
 
 if DB_ENGINE == 'postgresql' or (DB_ENGINE == 'auto' and POSTGRES_PASSWORD):
+    from django.db.backends.postgresql.psycopg_any import IsolationLevel
+
+    pg_options = {
+        'isolation_level': IsolationLevel.READ_COMMITTED,
+    }
+    if os.environ.get('POSTGRES_SSLMODE'):
+        pg_options['sslmode'] = os.environ['POSTGRES_SSLMODE'].strip()
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -89,9 +97,7 @@ if DB_ENGINE == 'postgresql' or (DB_ENGINE == 'auto' and POSTGRES_PASSWORD):
             'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
             'PORT': os.environ.get('POSTGRES_PORT', '5432'),
             'CONN_MAX_AGE': 60,
-            'OPTIONS': {
-                'options': "-c default_transaction_isolation='read committed'",
-            },
+            'OPTIONS': pg_options,
         }
     }
 else:
