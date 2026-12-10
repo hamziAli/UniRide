@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Provider Dashboard — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <h1 class="h3 fw-bold mb-0">Provider Dashboard</h1>
+            {% include "includes/verified_badge.html" with provider=user %}
+        </div>
+        <p class="text-muted mb-0">Manage your ride listings, review booking requests atomically, and message passengers.</p>
+    </div>
+    <a href="{% url 'core:ride_create' %}" class="btn btn-ur-primary fw-semibold">
+        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Post a Ride
+    </a>
+</div>
+
+<section class="mb-5">
+    <h2 class="h5 fw-bold mb-3">Active &amp; Full Ride Listings</h2>
+
+    {% if active_rides %}
+        <div class="d-flex flex-column gap-4">
+            {% for ride in active_rides %}
+                <article class="ur-card p-3 p-md-4">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-3 pb-3 border-bottom">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="ur-status-pill {{ ride.status|ride_badge_class }}">{{ ride.get_status_display }}</span>
+                                <span class="fw-bold">{{ ride.price_per_seat|rs_seat }}</span>
+                            </div>
+                            <h3 class="h4 fw-bold mb-1">{{ ride.origin }} &rarr; {{ ride.destination }}</h3>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true"></i>Pickup: <strong>{{ ride.pickup_point }}</strong> &middot;
+                                <i class="bi bi-calendar-event text-primary mx-1" aria-hidden="true"></i>{{ ride.departure|pkt_datetime }} &middot;
+                                {{ ride.vehicle_type }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'core:ride_edit' ride.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit Listing
+                            </a>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#broadcast-{{ ride.pk }}"
+                            >
+                                <i class="bi bi-megaphone me-1" aria-hidden="true"></i>Broadcast to Confirmed
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-confirm-action="{% url 'core:ride_cancel' ride.pk %}"
+                                data-confirm-title="Cancel Ride Listing"
+                                data-confirm-body="Cancelling this ride will automatically cancel all pending and confirmed bookings and notify every affected passenger."
+                                data-confirm-btn-text="Yes, Cancel Ride"
+                                data-confirm-btn-class="btn-danger"
+                                data-confirm-show-reason="true"
+                                data-confirm-reason-label="Reason for cancellation (optional)"
+                            >
+                                <i class="bi bi-x-octagon me-1" aria-hidden="true"></i>Cancel Ride
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 my-3">
+                        <div class="col-4">
+                            <div class="bg-success-subtle rounded p-2 text-center">
+                                <div class="small text-muted">Confirmed Seats</div>
+                                <div class="fs-5 fw-bold text-success-emphasis">{{ ride.confirmed_seats }} / {{ ride.capacity }}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bg-warning-subtle rounded p-2 text-center">
+                                <div class="small text-muted">Pending Seats</div>
+                                <div class="fs-5 fw-bold text-warning-emphasis">{{ ride.pending_seats }}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bg-light border rounded p-2 text-center">
+                                <div class="small text-muted">Available Seats</div>
+                                <div class="fs-5 fw-bold">{{ ride.remaining_seats }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="broadcast-{{ ride.pk }}" class="collapse mb-3">
+                        <form method="post" action="{% url 'core:ride_broadcast' ride.pk %}" class="bg-light border rounded p-3" data-disable-on-submit="1">
+                            {% csrf_token %}
+                            <label for="broadcast-text-{{ ride.pk }}" class="form-label fw-semibold small">
+                                Broadcast Message to All Confirmed Passengers
+                            </label>
+                            <textarea
+                                id="broadcast-text-{{ ride.pk }}"
+                                name="body"
+                                class="form-control mb-2"
+                                rows="2"
+                                maxlength="1000"
+                                required
+                                placeholder="e.g. Meet near Main Gate security booth 10 minutes before departure."
+                            ></textarea>
+                            <button type="submit" class="btn btn-sm btn-ur-navy">Send Broadcast</button>
+                        </form>
+                    </div>
+
+                    <h4 class="h6 fw-bold mt-3 mb-2">Passenger Requests &amp; Confirmed Roster</h4>
+                    {% if ride.bookings.all %}
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Traveler</th>
+                                        <th>Seats &amp; Fare</th>
+                                        <th>Status</th>
+                                        <th>Offline Payment (F10)</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in ride.bookings.all %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ b.traveler.name }}</div>
+                                                <div class="small text-muted">{{ b.traveler.contact_preference }}</div>
+                                            </td>
+                                            <td>
+                                                <div>{{ b.seats }} seat(s) &middot; <strong>{{ b.agreed_total|rs_total }}</strong></div>
+                                                <div class="small text-muted">{{ b.agreed_price_per_seat|rs_seat }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="ur-status-pill {{ b.status|booking_badge_class }}">{{ b.get_status_display }}</span>
+                                                {% if b.proposed_price_per_seat %}
+                                                    <div class="small text-warning-emphasis mt-1">
+                                                        Proposed: {{ b.proposed_price_per_seat|rs_seat }} (awaiting acceptance)
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if b.status == 'CONFIRMED' %}
+                                                    <div class="d-flex flex-column align-items-start gap-1">
+                                                        <span class="badge {% if b.payment_marker == 'PAID' %}bg-success{% else %}bg-secondary{% endif %}">
+                                                            {{ b.get_payment_marker_display }} &mdash; Recorded by provider
+                                                        </span>
+                                                        <form method="post" action="{% url 'core:booking_payment_marker' b.pk %}">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                                                Toggle Paid/Unpaid
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                {% else %}
+                                                    <span class="small text-muted">&mdash;</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                                    {% if b.status == 'PENDING' %}
+                                                        <form method="post" action="{% url 'core:booking_decide' b.pk %}" data-disable-on-submit="1">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="decision" value="accept">
+                                                            <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                                        </form>
+                                                        <form method="post" action="{% url 'core:booking_decide' b.pk %}" data-disable-on-submit="1">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="decision" value="reject">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                        </form>
+                                                    {% elif b.status == 'CONFIRMED' %}
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            data-confirm-action="{% url 'core:booking_cancel' b.pk %}"
+                                                            data-confirm-title="Cancel Confirmed Booking"
+                                                            data-confirm-body="You must state a reason that will be shared with {{ b.traveler.name }}."
+                                                            data-confirm-btn-text="Cancel Confirmed Seat(s)"
+                                                            data-confirm-btn-class="btn-danger"
+                                                            data-confirm-require-reason="true"
+                                                            data-confirm-reason-label="Cancellation reason (required)"
+                                                            data-confirm-extra='{"next":"provider_dashboard"}'
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                        <form method="post" action="{% url 'core:booking_propose_fare' b.pk %}" class="d-inline-flex gap-1 align-items-center">
+                                                            {% csrf_token %}
+                                                            <label for="fare-{{ b.pk }}" class="visually-hidden">Propose new per-seat fare</label>
+                                                            <input
+                                                                id="fare-{{ b.pk }}"
+                                                                type="number"
+                                                                name="proposed_price_per_seat"
+                                                                min="1"
+                                                                step="1"
+                                                                class="form-control form-control-sm"
+                                                                style="width: 95px;"
+                                                                placeholder="New Rs."
+                                                                required
+                                                            >
+                                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Propose new Rs./seat">
+                                                                Fare
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                    <a href="{% url 'core:ride_thread' ride.pk b.traveler_id %}" class="btn btn-sm btn-outline-primary">
+                                                        Message
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No booking requests yet for this ride.</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ur-card p-4 text-center">
+            <p class="text-muted mb-3">You have no active ride listings right now.</p>
+            <a href="{% url 'core:ride_create' %}" class="btn btn-ur-primary">Post Your First Ride</a>
+        </div>
+    {% endif %}
+</section>
+
+{% if history_rides %}
+<section>
+    <h2 class="h5 fw-bold mb-3">Completed &amp; Cancelled Listings</h2>
+    <div class="row g-3">
+        {% for ride in history_rides %}
+            <div class="col-12 col-md-6">
+                <div class="ur-card p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="ur-status-pill {{ ride.status|ride_badge_class }}">{{ ride.get_status_display }}</span>
+                        <span class="fw-semibold">{{ ride.price_per_seat|rs_seat }}</span>
+                    </div>
+                    <div class="fw-bold">{{ ride.origin }} &rarr; {{ ride.destination }}</div>
+                    <div class="small text-muted">{{ ride.departure|pkt_datetime }} &middot; {{ ride.confirmed_seats }}/{{ ride.capacity }} confirmed</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

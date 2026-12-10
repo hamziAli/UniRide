@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Join a Ride — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Join a Ride</h1>
+        <p class="text-muted mb-0">
+            Search upcoming rides from GIKI Verified providers. Filters remain saved as you inspect ride details.
+        </p>
+    </div>
+    <span class="badge bg-light text-dark border px-3 py-2">
+        {{ total_results }} ride(s) found
+    </span>
+</div>
+
+<section class="ur-card p-3 p-md-4 mb-4">
+    <form method="get" action="{% url 'core:ride_search' %}" novalidate>
+        {% if form.errors %}
+            <div class="alert alert-danger mb-3" role="alert">
+                <strong>Please fix the filter error(s) below:</strong>
+                <ul class="mb-0 mt-1">
+                    {% for field, errs in form.errors.items %}
+                        {% for err in errs %}
+                            <li>{{ err }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4 col-lg-3">
+                <label for="{{ form.pickup_choice.id_for_label }}" class="form-label fw-semibold">{{ form.pickup_choice.label }}</label>
+                {{ form.pickup_choice }}
+            </div>
+
+            <div id="filter-pickup-custom-wrap" class="col-12 col-md-4 col-lg-3 d-none">
+                <label for="{{ form.pickup_custom.id_for_label }}" class="form-label fw-semibold">{{ form.pickup_custom.label }}</label>
+                {{ form.pickup_custom }}
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-3">
+                <label for="{{ form.origin.id_for_label }}" class="form-label fw-semibold">{{ form.origin.label }}</label>
+                {{ form.origin }}
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-3">
+                <label for="{{ form.destination.id_for_label }}" class="form-label fw-semibold">{{ form.destination.label }}</label>
+                {{ form.destination }}
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label for="{{ form.date.id_for_label }}" class="form-label fw-semibold">{{ form.date.label }}</label>
+                {{ form.date }}
+                {% if form.date.errors %}
+                    <div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label for="{{ form.time.id_for_label }}" class="form-label fw-semibold">{{ form.time.label }}</label>
+                {{ form.time }}
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label for="{{ form.max_price.id_for_label }}" class="form-label fw-semibold">{{ form.max_price.label }}</label>
+                {{ form.max_price }}
+                {% if form.max_price.errors %}
+                    <div class="text-danger small mt-1">{{ form.max_price.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-3">
+                <label for="{{ form.sort.id_for_label }}" class="form-label fw-semibold">{{ form.sort.label }}</label>
+                {{ form.sort }}
+            </div>
+
+            <div class="col-12 col-lg-3 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    {{ form.include_full }}
+                    <label class="form-check-label small" for="{{ form.include_full.id_for_label }}">
+                        {{ form.include_full.label }}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+            <button type="submit" class="btn btn-ur-primary">
+                <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply Filters
+            </button>
+            <a href="{% url 'core:ride_search' %}?clear=1" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear filters
+            </a>
+            {% if has_active_filters %}
+                <span class="align-self-center small text-success fw-semibold ms-auto">
+                    <i class="bi bi-bookmark-check me-1" aria-hidden="true"></i>Filters saved across navigation
+                </span>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+{% if page_obj.object_list %}
+    <div class="row g-3">
+        {% for ride in page_obj.object_list %}
+            <div class="col-12 col-md-6">
+                <article class="ur-card ur-ride-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">{{ ride.origin }} &rarr; {{ ride.destination }}</h2>
+                                <span class="ur-status-pill {{ ride.status|ride_badge_class }}">
+                                    {{ ride.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <div class="ur-price-tag">{{ ride.price_per_seat|rs_seat }}</div>
+                            </div>
+                        </div>
+
+                        <ul class="list-unstyled small text-muted mb-3 mt-2">
+                            <li class="mb-1">
+                                <i class="bi bi-geo-alt-fill text-danger me-2" aria-hidden="true"></i>
+                                Pickup: <strong class="text-dark">{{ ride.pickup_point }}</strong>
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-calendar3 text-primary me-2" aria-hidden="true"></i>
+                                Departure: <strong class="text-dark">{{ ride.departure|pkt_datetime }}</strong>
+                            </li>
+                            <li>
+                                <i class="bi bi-car-front text-secondary me-2" aria-hidden="true"></i>
+                                {{ ride.vehicle_type }} &middot;
+                                <strong class="text-dark">{{ ride.remaining_seats }}</strong> / {{ ride.capacity }} seats available
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="small fw-semibold">{{ ride.provider.name }}</span>
+                            {% include "includes/verified_badge.html" with provider=ride.provider %}
+                        </div>
+                        <a href="{% url 'core:ride_detail' ride.pk %}" class="btn btn-sm btn-ur-navy fw-semibold">
+                            View Ride &amp; Book
+                        </a>
+                    </div>
+                </article>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Search results pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="ur-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted mb-2 d-block" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold mb-2">No matching rides found</h2>
+        <p class="text-muted mb-3">
+            Try widening your destination, departure date, or maximum price filters—or include full rides to view all schedules.
+        </p>
+        <a href="{% url 'core:ride_search' %}?clear=1" class="btn btn-outline-primary">Clear filters &amp; show all rides</a>
+    </div>
+{% endif %}
+{% endblock %}

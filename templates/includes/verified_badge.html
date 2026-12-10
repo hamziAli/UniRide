@@ -1,0 +1,16 @@
+{% if provider.is_verified_provider %}
+<button
+    type="button"
+    class="ur-verified-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#gikiVerifiedInfoModal"
+    title="Click to see what GIKI Verified checks"
+>
+    <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+    <span>GIKI Verified</span>
+</button>
+{% else %}
+<span class="badge bg-secondary-subtle text-secondary-emphasis border">
+    <i class="bi bi-clock me-1" aria-hidden="true"></i>Unverified Provider
+</span>
+{% endif %}

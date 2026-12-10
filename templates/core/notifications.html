@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Notifications — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Notifications</h1>
+        <p class="text-muted mb-0">Booking decisions, schedule updates (with old/new values), messages, and moderation alerts.</p>
+    </div>
+    {% if unread_total > 0 %}
+        <form method="post" action="{% url 'core:notifications_mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
+                <i class="bi bi-check2-all me-1" aria-hidden="true"></i>Mark All as Read ({{ unread_total }})
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+    <div class="list-group shadow-sm">
+        {% for n in notifications %}
+            <div class="list-group-item p-3 {% if not n.is_read %}bg-info-subtle border-start border-4 border-info{% endif %}">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            {% if not n.is_read %}
+                                <span class="badge bg-primary">Unread</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis border">Read</span>
+                            {% endif %}
+                            <span class="small fw-semibold text-muted">{{ n.get_type_display }}</span>
+                            <span class="small text-muted">&middot; {{ n.created_at|pkt_datetime }}</span>
+                        </div>
+                        <p class="mb-0">{{ n.text }}</p>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        {% if n.link %}
+                            <a href="{% url 'core:notification_mark_read' n.pk %}?go=1" class="btn btn-sm btn-ur-navy">Open</a>
+                        {% endif %}
+                        {% if not n.is_read %}
+                            <a href="{% url 'core:notification_mark_read' n.pk %}" class="btn btn-sm btn-outline-secondary">Mark Read</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="ur-card p-5 text-center text-muted">
+        <i class="bi bi-bell fs-1 d-block mb-2" aria-hidden="true"></i>
+        No notifications yet.
+    </div>
+{% endif %}
+{% endblock %}

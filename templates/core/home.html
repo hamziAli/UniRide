@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Home — UniRide Ride-Share Hub{% endblock %}
+
+{% block content %}
+<section class="ur-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-12 col-lg-7">
+            <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
+                <i class="bi bi-compass me-1 text-success" aria-hidden="true"></i>Campus Ride Coordination Hub
+            </span>
+            <h1 class="display-6 fw-bold mb-3">Travel between GIKI and major cities without messy group chats.</h1>
+            <p class="lead opacity-90 mb-4">
+                Browse verified campus rides with clear per-seat pricing in Rs., atomic seat booking that prevents overbooking,
+                and ride-linked pickup messaging.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'core:ride_search' %}" class="btn btn-light btn-lg fw-bold px-4 text-dark">
+                    <i class="bi bi-search me-2" aria-hidden="true"></i>Join a Ride
+                </a>
+                {% if user.is_authenticated and user.is_verified_provider %}
+                    <a href="{% url 'core:ride_create' %}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Post a Ride
+                    </a>
+                {% elif user.is_authenticated and user.role_provider %}
+                    <a href="{% url 'core:provider_verification' %}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-patch-check me-2" aria-hidden="true"></i>Post a Ride (Verify First)
+                    </a>
+                {% else %}
+                    <a href="{% url 'core:register' %}" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-car-front me-2" aria-hidden="true"></i>Post a Ride
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="ur-card p-3 p-md-4 text-dark">
+                <h2 class="h5 fw-bold mb-3">Quick Ride Finder</h2>
+                <form method="get" action="{% url 'core:ride_search' %}">
+                    <div class="mb-3">
+                        <label for="home_pickup" class="form-label fw-semibold">Campus Pickup Point</label>
+                        <select id="home_pickup" name="pickup_choice" class="form-select">
+                            <option value="">All Campus Pickup Points</option>
+                            <option value="GIKI Main Gate">GIKI Main Gate</option>
+                            <option value="Academic Block">Academic Block</option>
+                            <option value="Hostels">Hostels</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="home_dest" class="form-label fw-semibold">Destination City</label>
+                        <input
+                            id="home_dest"
+                            name="destination"
+                            type="text"
+                            class="form-control"
+                            list="city-suggestions"
+                            placeholder="e.g. Islamabad, Lahore, Peshawar"
+                        >
+                    </div>
+                    <div class="mb-3">
+                        <label for="home_max_price" class="form-label fw-semibold">Max Price (Rs. / seat)</label>
+                        <input id="home_max_price" name="max_price" type="number" min="1" step="1" class="form-control" placeholder="Optional budget limit">
+                    </div>
+                    <button type="submit" class="btn btn-ur-primary w-100">
+                        <i class="bi bi-search me-1" aria-hidden="true"></i>Search Upcoming Rides
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if user.is_authenticated %}
+<section class="row g-3 mb-4">
+    <div class="col-12 {% if user.role_provider %}col-lg-8{% endif %}">
+        <div class="ur-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Your Upcoming Bookings</h2>
+                <a href="{% url 'core:my_bookings' %}" class="btn btn-sm btn-outline-secondary">View all</a>
+            </div>
+            {% if my_upcoming_bookings %}
+                <div class="list-group list-group-flush">
+                    {% for booking in my_upcoming_bookings %}
+                        <div class="list-group-item px-0 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ booking.ride.origin }} &rarr; {{ booking.ride.destination }}</div>
+                                <div class="small text-muted">
+                                    {{ booking.ride.departure|pkt_datetime }} &middot; Pickup: {{ booking.ride.pickup_point }} &middot;
+                                    {{ booking.seats }} seat(s) &middot; {{ booking.agreed_price_per_seat|rs_seat }}
+                                </div>
+                            </div>
+                            <span class="ur-status-pill {{ booking.status|booking_badge_class }}">{{ booking.get_status_display }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">You have no upcoming ride requests or bookings yet. Click <strong>Join a Ride</strong> to browse verified departures.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if user.role_provider %}
+    <div class="col-12 col-lg-4">
+        <div class="ur-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h2 class="h5 fw-bold mb-2">Provider Workspace</h2>
+                {% if user.is_verified_provider %}
+                    <p class="small text-success fw-semibold mb-2">
+                        <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>GIKI Verified Provider Active
+                    </p>
+                    <p class="text-muted small mb-3">
+                        You have <strong>{{ provider_pending_count }}</strong> pending booking request(s) waiting for review.
+                    </p>
+                {% else %}
+                    <p class="text-muted small mb-3">
+                        Your Provider profile requires administrator verification before you can publish listings.
+                    </p>
+                {% endif %}
+            </div>
+            <div class="d-grid gap-2">
+                {% if user.is_verified_provider %}
+                    <a href="{% url 'core:provider_dashboard' %}" class="btn btn-ur-navy">Open Provider Dashboard</a>
+                    <a href="{% url 'core:ride_create' %}" class="btn btn-outline-primary">Post a New Ride</a>
+                {% else %}
+                    <a href="{% url 'core:provider_verification' %}" class="btn btn-ur-primary">Check Verification Status</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h4 fw-bold mb-0">Next Departing Rides</h2>
+            <p class="text-muted small mb-0">Verified providers &middot; sorted by earliest departure (PKT)</p>
+        </div>
+        <a href="{% url 'core:ride_search' %}" class="btn btn-outline-primary btn-sm fw-semibold">
+            Browse all rides <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    {% if upcoming_rides %}
+        <div class="row g-3">
+            {% for ride in upcoming_rides %}
+                <div class="col-12 col-md-6">
+                    <div class="ur-card ur-ride-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h3 class="h5 fw-bold mb-0">{{ ride.origin }} &rarr; {{ ride.destination }}</h3>
+                                <span class="ur-price-tag">{{ ride.price_per_seat|rs_seat }}</span>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-geo-alt me-1 text-danger" aria-hidden="true"></i>Pickup: <strong>{{ ride.pickup_point }}</strong><br>
+                                <i class="bi bi-calendar-event me-1 text-primary" aria-hidden="true"></i>{{ ride.departure|pkt_datetime }}<br>
+                                <i class="bi bi-truck me-1" aria-hidden="true"></i>{{ ride.vehicle_type }} &middot;
+                                <strong>{{ ride.remaining_seats }}</strong> of {{ ride.capacity }} seat(s) left
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top mt-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="small fw-semibold">{{ ride.provider.name }}</span>
+                                {% include "includes/verified_badge.html" with provider=ride.provider %}
+                            </div>
+                            <a href="{% url 'core:ride_detail' ride.pk %}" class="btn btn-sm btn-ur-navy">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ur-card p-4 text-center text-muted">
+            No upcoming rides are listed right now. Check back soon or verify as a provider to post one!
+        </div>
+    {% endif %}
+</section>
+
+<section class="row g-3">
+    <div class="col-12 col-md-4">
+        <div class="ur-card p-3 h-100">
+            <h3 class="h6 fw-bold"><i class="bi bi-patch-check text-success me-2" aria-hidden="true"></i>Community Identity Check</h3>
+            <p class="small text-muted mb-0">Only administrator-verified providers can publish rides. Badges indicate identity check only, not safety certification.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="ur-card p-3 h-100">
+            <h3 class="h6 fw-bold"><i class="bi bi-lock text-primary me-2" aria-hidden="true"></i>Zero Overbooking</h3>
+            <p class="small text-muted mb-0">Seat confirmations run inside atomic database transactions with row locks so the last seat can never be double-booked.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="ur-card p-3 h-100">
+            <h3 class="h6 fw-bold"><i class="bi bi-cash-coin text-warning me-2" aria-hidden="true"></i>Transparent Offline Pricing</h3>
+            <p class="small text-muted mb-0">Whole-rupee per-seat fares are locked upon confirmation. Payments are settled directly offline between riders and providers.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

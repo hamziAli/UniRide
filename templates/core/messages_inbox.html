@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Messages — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Ride Messages</h1>
+        <p class="text-muted mb-0">Contextual threads linked to specific rides for coordinating pickup details.</p>
+    </div>
+    <a href="{% url 'core:ride_search' %}" class="btn btn-outline-primary btn-sm">Browse Rides</a>
+</div>
+
+{% if threads %}
+    <div class="list-group shadow-sm">
+        {% for item in threads %}
+            <a href="{% url 'core:ride_thread' item.ride.pk item.traveler.pk %}" class="list-group-item list-group-item-action p-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <span class="fw-bold">{{ item.ride.origin }} &rarr; {{ item.ride.destination }}</span>
+                            <span class="ur-status-pill {{ item.ride.status|ride_badge_class }}">{{ item.ride.get_status_display }}</span>
+                            {% if item.unread_count > 0 %}
+                                <span class="badge bg-info text-dark">{{ item.unread_count }} unread</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted mb-1">
+                            Departure: {{ item.ride.departure|pkt_datetime }} &middot;
+                            {% if user.id == item.ride.provider_id %}
+                                Traveler: <strong>{{ item.traveler.name }}</strong>
+                            {% else %}
+                                Provider: <strong>{{ item.ride.provider.name }}</strong>
+                            {% endif %}
+                        </div>
+                        <div class="small text-truncate" style="max-width: 580px;">
+                            <strong>{{ item.last_message.sender.name }}:</strong> {{ item.last_message.body }}
+                        </div>
+                    </div>
+                    <div class="small text-muted text-sm-end">
+                        {{ item.last_message.sent_at|pkt_datetime }}
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="ur-card p-5 text-center">
+        <i class="bi bi-chat-dots fs-1 text-muted d-block mb-2" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold mb-1">No conversations yet</h2>
+        <p class="text-muted mb-3">Open any upcoming ride and select <strong>Message Provider</strong> to coordinate pickup.</p>
+        <a href="{% url 'core:ride_search' %}" class="btn btn-ur-primary">Find a Ride</a>
+    </div>
+{% endif %}
+{% endblock %}

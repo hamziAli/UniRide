@@ -1,0 +1,233 @@
+/* UniRide: Ride-Share Hub — Custom Stylesheet (Bootstrap 5 extension) */
+
+:root {
+    --ur-navy: #0f2942;
+    --ur-navy-soft: #1a3b5c;
+    --ur-teal: #0d9488;
+    --ur-teal-dark: #0f766e;
+    --ur-teal-soft: #ccfbf1;
+    --ur-bg: #f4f7fa;
+    --ur-surface: #ffffff;
+    --ur-border: #e2e8f0;
+    --ur-text: #0f172a;
+    --ur-muted: #475569;
+}
+
+html,
+body {
+    overflow-x: hidden;
+    background-color: var(--ur-bg);
+    color: var(--ur-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Accessibility focus visibility (SRS QA-3) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--ur-teal) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 2000;
+    background: var(--ur-navy);
+    color: #ffffff;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+/* Navbar */
+.ur-navbar {
+    background: linear-gradient(135deg, var(--ur-navy) 0%, #163a5c 100%);
+    box-shadow: 0 2px 12px rgba(15, 41, 66, 0.14);
+}
+
+.ur-navbar .navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.ur-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ur-teal);
+    color: #ffffff;
+    margin-right: 0.5rem;
+}
+
+.ur-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ur-navbar .nav-link:hover,
+.ur-navbar .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Primary Buttons */
+.btn-ur-primary {
+    background-color: var(--ur-teal);
+    border-color: var(--ur-teal);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-ur-primary:hover,
+.btn-ur-primary:focus {
+    background-color: var(--ur-teal-dark);
+    border-color: var(--ur-teal-dark);
+    color: #ffffff;
+}
+
+.btn-ur-navy {
+    background-color: var(--ur-navy);
+    border-color: var(--ur-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-ur-navy:hover,
+.btn-ur-navy:focus {
+    background-color: var(--ur-navy-soft);
+    border-color: var(--ur-navy-soft);
+    color: #ffffff;
+}
+
+/* Cards & Surfaces */
+.ur-card {
+    background-color: var(--ur-surface);
+    border: 1px solid var(--ur-border);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.ur-ride-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.ur-ride-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 41, 66, 0.08);
+    border-color: #cbd5e1;
+}
+
+/* Hero Banner */
+.ur-hero {
+    background: linear-gradient(135deg, var(--ur-navy) 0%, #143d59 55%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 2.25rem;
+    box-shadow: 0 12px 30px rgba(15, 41, 66, 0.15);
+}
+
+@media (max-width: 576px) {
+    .ur-hero {
+        padding: 1.4rem 1.1rem;
+        border-radius: 14px;
+    }
+}
+
+/* GIKI Verified Badge */
+.ur-verified-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.ur-verified-btn:hover {
+    background-color: #d1fae5;
+}
+
+/* Price Pill */
+.ur-price-tag {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ur-navy);
+}
+
+/* Messaging Thread */
+.ur-chat-box {
+    max-height: 460px;
+    overflow-y: auto;
+    background-color: #f8fafc;
+    border: 1px solid var(--ur-border);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.ur-msg-bubble {
+    max-width: 82%;
+    padding: 0.7rem 0.95rem;
+    border-radius: 12px;
+    word-wrap: break-word;
+}
+
+.ur-msg-self {
+    background-color: var(--ur-navy);
+    color: #ffffff;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+}
+
+.ur-msg-other {
+    background-color: #ffffff;
+    border: 1px solid var(--ur-border);
+    color: var(--ur-text);
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+}
+
+.ur-msg-broadcast {
+    border-left: 4px solid var(--ur-teal);
+}
+
+/* Status pills */
+.ur-status-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.ur-footer {
+    border-top: 1px solid var(--ur-border);
+    background-color: #ffffff;
+    color: var(--ur-muted);
+    font-size: 0.875rem;
+}

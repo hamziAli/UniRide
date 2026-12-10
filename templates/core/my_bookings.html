@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}My Bookings — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">My Bookings</h1>
+        <p class="text-muted mb-0">Track pending requests, confirmed seats, agreed PKR fares, and offline payment markers.</p>
+    </div>
+    <a href="{% url 'core:ride_search' %}" class="btn btn-ur-primary">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>Find More Rides
+    </a>
+</div>
+
+<section class="mb-5">
+    <h2 class="h5 fw-bold mb-3">Upcoming &amp; Active Requests</h2>
+    {% if upcoming_bookings %}
+        <div class="row g-3">
+            {% for booking in upcoming_bookings %}
+                <div class="col-12">
+                    <article class="ur-card p-3 p-md-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="ur-status-pill {{ booking.status|booking_badge_class }}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                    {% if booking.status == 'CONFIRMED' %}
+                                        <span class="badge {% if booking.payment_marker == 'PAID' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ booking.get_payment_marker_display }} &mdash; Recorded by provider
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <h3 class="h5 fw-bold mb-1">
+                                    <a href="{% url 'core:ride_detail' booking.ride_id %}" class="text-decoration-none text-dark">
+                                        {{ booking.ride.origin }} &rarr; {{ booking.ride.destination }}
+                                    </a>
+                                </h3>
+                                <div class="small text-muted">
+                                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{{ booking.ride.departure|pkt_datetime }} &middot;
+                                    Pickup: <strong>{{ booking.ride.pickup_point }}</strong><br>
+                                    Provider: <strong>{{ booking.ride.provider.name }}</strong>
+                                    {% include "includes/verified_badge.html" with provider=booking.ride.provider %}
+                                </div>
+                            </div>
+
+                            <div class="text-md-end">
+                                <div class="fw-bold fs-5">{{ booking.agreed_total|rs_total }}</div>
+                                <div class="small text-muted">
+                                    {{ booking.seats }} seat(s) &times; {{ booking.agreed_price_per_seat|rs_seat }}
+                                </div>
+                                <div class="small text-muted">Settle offline directly with provider</div>
+                            </div>
+                        </div>
+
+                        {% if booking.proposed_price_per_seat %}
+                            <div class="alert alert-warning mt-3 mb-0 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                                <div>
+                                    <strong>Fare Update Proposed (BR-8):</strong> Provider suggested changing agreed fare from
+                                    <strong>{{ booking.agreed_price_per_seat|rs_seat }}</strong> to
+                                    <strong>{{ booking.proposed_price_per_seat|rs_seat }}</strong>. Your current fare stays locked unless you accept.
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <form method="post" action="{% url 'core:booking_fare_response' booking.pk %}" data-disable-on-submit="1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="decision" value="accept">
+                                        <button type="submit" class="btn btn-sm btn-success">Accept New Fare</button>
+                                    </form>
+                                    <form method="post" action="{% url 'core:booking_fare_response' booking.pk %}" data-disable-on-submit="1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="decision" value="decline">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark">Decline</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                            <a href="{% url 'core:ride_thread' booking.ride_id user.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message Provider
+                            </a>
+                            <a href="{% url 'core:ride_detail' booking.ride_id %}" class="btn btn-sm btn-outline-secondary">
+                                Ride Details
+                            </a>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger ms-md-auto"
+                                data-confirm-action="{% url 'core:booking_cancel' booking.pk %}"
+                                data-confirm-title="Cancel Booking"
+                                data-confirm-body="{% if booking.is_late_cancellation %}Warning: This ride departs within {{ UNIRIDE_CANCELLATION_CUTOFF_HOURS }} hours (late cancellation). {% endif %}Are you sure you want to cancel your {{ booking.seats }}-seat booking?"
+                                data-confirm-btn-text="Yes, Cancel Booking"
+                                data-confirm-btn-class="btn-danger"
+                                data-confirm-show-reason="true"
+                                data-confirm-reason-label="Cancellation note (optional)"
+                            >
+                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel Booking
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ur-card p-4 text-muted">No upcoming active bookings.</div>
+    {% endif %}
+</section>
+
+<section>
+    <h2 class="h5 fw-bold mb-3">Past, Rejected &amp; Cancelled Bookings</h2>
+    {% if past_bookings %}
+        <div class="row g-3">
+            {% for booking in past_bookings %}
+                <div class="col-12 col-md-6">
+                    <div class="ur-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="ur-status-pill {{ booking.status|booking_badge_class }}">
+                                {{ booking.get_status_display }}
+                            </span>
+                            <span class="fw-semibold">{{ booking.agreed_price_per_seat|rs_seat }} ({{ booking.seats }} seat(s))</span>
+                        </div>
+                        <div class="fw-bold">{{ booking.ride.origin }} &rarr; {{ booking.ride.destination }}</div>
+                        <div class="small text-muted mb-2">
+                            {{ booking.ride.departure|pkt_datetime }} &middot; Pickup: {{ booking.ride.pickup_point }}
+                        </div>
+                        {% if booking.cancellation_reason %}
+                            <div class="small text-danger mb-2">Note: {{ booking.cancellation_reason }}</div>
+                        {% endif %}
+                        <a href="{% url 'core:ride_thread' booking.ride_id user.pk %}" class="btn btn-sm btn-outline-secondary">
+                            View Ride Messages
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="ur-card p-4 text-muted">No past or closed bookings yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}GIKI Provider Verification — UniRide{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="ur-card p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Provider Community Verification</h1>
+                    <p class="text-muted mb-0">Required before publishing ride listings (BR-2).</p>
+                </div>
+                {% include "includes/verified_badge.html" with provider=user %}
+            </div>
+
+            {% if provider_profile %}
+                <div class="alert {% if provider_profile.is_verified %}alert-success{% elif provider_profile.verification_status == 'PENDING' %}alert-warning{% else %}alert-danger{% endif %} mb-4">
+                    <div class="fw-bold mb-1">
+                        Status: {{ provider_profile.get_verification_status_display }}
+                    </div>
+                    {% if provider_profile.is_verified %}
+                        <div>
+                            Verified on {{ provider_profile.verified_at|pkt_datetime }} via {{ provider_profile.check_method|default:"Manual Admin Check" }}.
+                            <a href="{% url 'core:ride_create' %}" class="alert-link ms-1">Post a Ride now</a>.
+                        </div>
+                    {% elif provider_profile.verification_status == 'PENDING' %}
+                        <div>Your verification request is in the administrator review queue.</div>
+                    {% else %}
+                        <div>
+                            Reason: {{ provider_profile.decision_reason|default:"Please update details and resubmit." }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if EMAIL_VERIFICATION_ENABLED and provider_profile.institutional_email|lower|slice:"-12:" == "@giki.edu.pk" %}
+                    <div class="ur-card p-3 mb-4 bg-light">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold">Institutional Email Check (@giki.edu.pk)</div>
+                                <div class="small text-muted">
+                                    {% if provider_profile.email_verified %}
+                                        Confirmed at {{ provider_profile.email_verified_at|pkt_datetime }}
+                                    {% else %}
+                                        Optional step: confirm ownership of {{ provider_profile.institutional_email }}.
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if not provider_profile.email_verified %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="send_email_link">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Send Verification Link</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <div class="alert alert-light border small mb-4">
+                <i class="bi bi-shield-lock me-1 text-primary" aria-hidden="true"></i>
+                <strong>Privacy Rule (SEC-7):</strong> Do <strong>not</strong> upload or type CNIC / ID card numbers,
+                driver licence documents, or student registration numbers. Only your name, institutional/work email,
+                and service type are used.
+            </div>
+
+            <form method="post" novalidate data-disable-on-submit="1">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.provider_type.id_for_label }}" class="form-label fw-semibold">{{ form.provider_type.label }}</label>
+                    {{ form.provider_type }}
+                    {% if form.provider_type.errors %}
+                        <div class="text-danger small mt-1">{{ form.provider_type.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.institutional_email.id_for_label }}" class="form-label fw-semibold">{{ form.institutional_email.label }}</label>
+                    {{ form.institutional_email }}
+                    <div class="form-text">{{ form.institutional_email.help_text }}</div>
+                    {% if form.institutional_email.errors %}
+                        <div class="text-danger small mt-1">{{ form.institutional_email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.service_description.id_for_label }}" class="form-label fw-semibold">{{ form.service_description.label }}</label>
+                    {{ form.service_description }}
+                    <div class="form-text">{{ form.service_description.help_text }}</div>
+                    {% if form.service_description.errors %}
+                        <div class="text-danger small mt-1">{{ form.service_description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-ur-primary">
+                    {% if provider_profile %}Resubmit Verification Request{% else %}Submit Verification Request{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

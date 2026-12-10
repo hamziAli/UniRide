@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load uniride_tags %}
+
+{% block title %}Admin Moderation Console — UniRide{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Administrative Moderation Console</h1>
+        <p class="text-muted mb-0">Verify providers, review reports with thread context, moderate accounts/listings, and inspect immutable audit logs.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-warning text-dark px-3 py-2">{{ pending_verif_count }} Pending Verifications</span>
+        <span class="badge bg-danger px-3 py-2">{{ open_reports_count }} Open Reports</span>
+    </div>
+</div>
+
+<!-- 1. Provider Verification Queue (F2, F9) -->
+<section class="ur-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-patch-check me-2 text-success" aria-hidden="true"></i>Provider Verification Queue</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter verifications">
+            <a href="?verif_status=PENDING&report_status={{ report_status }}" class="btn {% if verif_status == 'PENDING' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Pending</a>
+            <a href="?verif_status=APPROVED&report_status={{ report_status }}" class="btn {% if verif_status == 'APPROVED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Approved</a>
+            <a href="?verif_status=REJECTED&report_status={{ report_status }}" class="btn {% if verif_status == 'REJECTED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Rejected</a>
+            <a href="?verif_status=REVOKED&report_status={{ report_status }}" class="btn {% if verif_status == 'REVOKED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Revoked</a>
+        </div>
+    </div>
+
+    {% if verifications %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Provider</th>
+                        <th>Type &amp; Institutional Email</th>
+                        <th>Status</th>
+                        <th class="text-end">Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in verifications %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ p.user.name }}</div>
+                                <div class="small text-muted">{{ p.user.email }}</div>
+                            </td>
+                            <td>
+                                <div>{{ p.get_provider_type_display }}</div>
+                                <div class="small text-muted">
+                                    {{ p.institutional_email|default:"—" }}
+                                    {% if p.email_verified %}
+                                        <span class="badge bg-success-subtle text-success-emphasis">Email Confirmed</span>
+                                    {% endif %}
+                                </div>
+                                {% if p.service_description %}
+                                    <div class="small text-muted">{{ p.service_description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if p.is_verified %}bg-success{% elif p.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ p.get_verification_status_display }}
+                                </span>
+                                {% if p.verified_at %}
+                                    <div class="small text-muted">{{ p.verified_at|pkt_datetime }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                    {% if p.verification_status != 'APPROVED' %}
+                                        <form method="post" action="{% url 'core:admin_verification_action' p.pk %}" class="d-inline-flex gap-1">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve">
+                                            <input type="hidden" name="check_method" value="Manual Admin Check">
+                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if p.verification_status == 'PENDING' %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-confirm-action="{% url 'core:admin_verification_action' p.pk %}"
+                                            data-confirm-title="Reject Verification Request"
+                                            data-confirm-body="Provide a clear reason why {{ p.user.name }}'s verification request is rejected."
+                                            data-confirm-btn-text="Reject Request"
+                                            data-confirm-btn-class="btn-danger"
+                                            data-confirm-require-reason="true"
+                                            data-confirm-reason-label="Rejection reason (required)"
+                                            data-confirm-extra='{"action":"reject","check_method":"Manual Admin Check"}'
+                                        >
+                                            Reject
+                                        </button>
+                                    {% endif %}
+                                    {% if p.verification_status == 'APPROVED' %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-confirm-action="{% url 'core:admin_verification_action' p.pk %}"
+                                            data-confirm-title="Revoke GIKI Verified Badge"
+                                            data-confirm-body="Revoking verification immediately removes the badge and hides/cancels {{ p.user.name }}'s active listings."
+                                            data-confirm-btn-text="Revoke Verification"
+                                            data-confirm-btn-class="btn-danger"
+                                            data-confirm-require-reason="true"
+                                            data-confirm-reason-label="Revocation reason (required)"
+                                            data-confirm-extra='{"action":"revoke"}'
+                                        >
+                                            Revoke
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No verification requests match this filter.</p>
+    {% endif %}
+</section>
+
+<!-- 2. Reports Queue (F9) -->
+<section class="ur-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-flag me-2 text-danger" aria-hidden="true"></i>Reports Queue</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter reports">
+            <a href="?verif_status={{ verif_status }}&report_status=OPEN" class="btn {% if report_status == 'OPEN' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Open</a>
+            <a href="?verif_status={{ verif_status }}&report_status=RESOLVED" class="btn {% if report_status == 'RESOLVED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Resolved</a>
+            <a href="?verif_status={{ verif_status }}&report_status=DISMISSED" class="btn {% if report_status == 'DISMISSED' %}btn-ur-navy{% else %}btn-outline-secondary{% endif %}">Dismissed</a>
+        </div>
+    </div>
+
+    {% if report_items %}
+        <div class="d-flex flex-column gap-3">
+            {% for item in report_items %}
+                <div class="border rounded p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="badge bg-dark me-1">{{ item.report.get_target_type_display }}</span>
+                            <span class="badge {% if item.report.status == 'OPEN' %}bg-danger{% elif item.report.status == 'RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ item.report.get_status_display }}
+                            </span>
+                            <strong class="ms-2">{{ item.report.get_reason_category_display }}</strong>
+                        </div>
+                        <span class="small text-muted">Filed {{ item.report.created_at|pkt_datetime }} by {{ item.report.reporter.name }}</span>
+                    </div>
+
+                    <div class="small fw-semibold mb-1">{{ item.summary|default:"Target details unavailable" }}</div>
+                    {% if item.report.description %}
+                        <p class="small text-muted mb-2">Reporter note: "{{ item.report.description }}"</p>
+                    {% endif %}
+
+                    {% if item.thread_context %}
+                        <div class="bg-light border rounded p-2 mb-2 small">
+                            <div class="fw-semibold mb-1">Surrounding Thread Context (SEC-3):</div>
+                            {% for msg in item.thread_context %}
+                                <div class="{% if msg.pk == item.report.target_id %}text-danger fw-semibold{% endif %}">
+                                    [{{ msg.sent_at|pkt_time }}] <strong>{{ msg.sender.name }}:</strong> {{ msg.body }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if item.report.status == 'OPEN' %}
+                        <form method="post" action="{% url 'core:admin_report_action' item.report.pk %}" class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                            {% csrf_token %}
+                            <label for="note-{{ item.report.pk }}" class="visually-hidden">Resolution note</label>
+                            <input
+                                id="note-{{ item.report.pk }}"
+                                type="text"
+                                name="resolution_note"
+                                class="form-control form-control-sm flex-grow-1"
+                                placeholder="Resolution / moderation note..."
+                            >
+                            <button type="submit" name="action" value="resolve" class="btn btn-sm btn-success">Resolve</button>
+                            {% if item.target_ride_id %}
+                                <button type="submit" name="action" value="resolve_disable_ride" class="btn btn-sm btn-warning">Resolve &amp; Disable Ride</button>
+                            {% endif %}
+                            {% if item.target_user_id %}
+                                <button type="submit" name="action" value="resolve_disable_user" class="btn btn-sm btn-danger">Resolve &amp; Disable User</button>
+                            {% endif %}
+                            <button type="submit" name="action" value="dismiss" class="btn btn-sm btn-outline-secondary">Dismiss</button>
+                        </form>
+                    {% else %}
+                        <div class="small text-muted">
+                            Handled by {{ item.report.resolved_by.name|default:"Admin" }} ({{ item.report.resolved_at|pkt_datetime }}): {{ item.report.resolution_note|default:"—" }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No reports in this queue.</p>
+    {% endif %}
+</section>
+
+<!-- 3. User & Ride Search / Deactivation Controls (F9) -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <section class="ur-card p-3 p-md-4 h-100">
+            <h2 class="h5 fw-bold mb-3">User Accounts</h2>
+            <form method="get" class="input-group input-group-sm mb-3">
+                <input type="hidden" name="verif_status" value="{{ verif_status }}">
+                <input type="hidden" name="report_status" value="{{ report_status }}">
+                <input type="hidden" name="ride_q" value="{{ ride_q }}">
+                <label for="admin_user_q" class="visually-hidden">Search users</label>
+                <input id="admin_user_q" type="text" name="user_q" value="{{ user_q }}" class="form-control" placeholder="Search users by name or email">
+                <button type="submit" class="btn btn-ur-navy">Search</button>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ u.name }}</div>
+                                    <div class="small text-muted">{{ u.email }} &middot; {{ u.roles|join:", " }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if u.is_active %}bg-success-subtle text-success-emphasis{% else %}bg-danger{% endif %}">
+                                        {% if u.is_active %}Active{% else %}Disabled{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if u.pk != user.pk %}
+                                        {% if u.is_active %}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-confirm-action="{% url 'core:admin_toggle_user' u.pk %}"
+                                                data-confirm-title="Disable User Account"
+                                                data-confirm-body="Disabling {{ u.name }} ends all active sessions and hides/cancels their active rides."
+                                                data-confirm-btn-text="Disable Account"
+                                                data-confirm-btn-class="btn-danger"
+                                                data-confirm-show-reason="true"
+                                                data-confirm-extra='{"activate":"0"}'
+                                            >
+                                                Disable
+                                            </button>
+                                        {% else %}
+                                            <form method="post" action="{% url 'core:admin_toggle_user' u.pk %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="activate" value="1">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Enable</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="ur-card p-3 p-md-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Ride Listings</h2>
+            <form method="get" class="input-group input-group-sm mb-3">
+                <input type="hidden" name="verif_status" value="{{ verif_status }}">
+                <input type="hidden" name="report_status" value="{{ report_status }}">
+                <input type="hidden" name="user_q" value="{{ user_q }}">
+                <label for="admin_ride_q" class="visually-hidden">Search rides</label>
+                <input id="admin_ride_q" type="text" name="ride_q" value="{{ ride_q }}" class="form-control" placeholder="Search rides by city or provider">
+                <button type="submit" class="btn btn-ur-navy">Search</button>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <tbody>
+                        {% for r in rides %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ r.origin }} &rarr; {{ r.destination }}</div>
+                                    <div class="small text-muted">{{ r.provider.name }} &middot; {{ r.departure|pkt_datetime }}</div>
+                                </td>
+                                <td>
+                                    <span class="ur-status-pill {{ r.status|ride_badge_class }}">{{ r.get_status_display }}</span>
+                                </td>
+                                <td class="text-end">
+                                    {% if r.status == 'ACTIVE' or r.status == 'FULL' %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-confirm-action="{% url 'core:admin_disable_ride' r.pk %}"
+                                            data-confirm-title="Disable Ride Listing"
+                                            data-confirm-body="Disabling Ride #{{ r.pk }} will cancel all active bookings and notify affected passengers."
+                                            data-confirm-btn-text="Disable Ride"
+                                            data-confirm-btn-class="btn-danger"
+                                            data-confirm-show-reason="true"
+                                        >
+                                            Disable
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- 4. Immutable Audit Log (SEC-9, REQ-F9.6) -->
+<section class="ur-card p-3 p-md-4">
+    <h2 class="h5 fw-bold mb-1"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Immutable Audit Log</h2>
+    <p class="small text-muted mb-3">Append-only chronological record of booking state transitions and administrative decisions.</p>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Timestamp (PKT)</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Reason / Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                    <tr>
+                        <td class="text-nowrap">{{ log.timestamp|pkt_datetime }}</td>
+                        <td>{{ log.actor_label }}</td>
+                        <td><code>{{ log.action }}</code></td>
+                        <td>{{ log.target }}</td>
+                        <td>{{ log.reason|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-muted">No audit events recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

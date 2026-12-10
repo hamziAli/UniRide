@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}UniRide — GIKI Ride-Share Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/uniride.css' %}">
+</head>
+<body
+    class="d-flex flex-column min-vh-100"
+    data-user-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+    data-poll-interval="{{ UNIRIDE_POLL_INTERVAL_SECONDS }}"
+    data-notifications-poll-url="{% url 'core:notifications_poll' %}"
+    data-messages-poll-url="{% url 'core:messages_poll' %}"
+>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark ur-navbar sticky-top" aria-label="Primary Navigation">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'core:home' %}">
+                <span class="ur-brand-pill" aria-hidden="true">
+                    <i class="bi bi-car-front-fill"></i>
+                </span>
+                <span>UniRide</span>
+            </a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">
+                            <i class="bi bi-house-door me-1" aria-hidden="true"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'ride_search' or request.resolver_match.url_name == 'ride_detail' %}active{% endif %}" href="{% url 'core:ride_search' %}">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>Join a Ride
+                        </a>
+                    </li>
+                    {% if user.is_authenticated and user.role_provider %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'provider_dashboard' or request.resolver_match.url_name == 'ride_create' or request.resolver_match.url_name == 'ride_edit' or request.resolver_match.url_name == 'provider_verification' %}active{% endif %}" href="{% if user.is_verified_provider %}{% url 'core:provider_dashboard' %}{% else %}{% url 'core:provider_verification' %}{% endif %}">
+                                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Post a Ride
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}" href="{% url 'core:my_bookings' %}">
+                                <i class="bi bi-ticket-perforated me-1" aria-hidden="true"></i>My Bookings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'messages_inbox' or request.resolver_match.url_name == 'ride_thread' %}active{% endif %}" href="{% url 'core:messages_inbox' %}">
+                                <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Messages
+                                <span id="nav-msg-badge" class="badge rounded-pill bg-info text-dark ms-1 {% if unread_messages_count == 0 %}d-none{% endif %}">
+                                    {{ unread_messages_count }}
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'core:notifications' %}">
+                                <i class="bi bi-bell me-1" aria-hidden="true"></i>Notifications
+                                <span id="nav-notif-badge" class="badge rounded-pill bg-warning text-dark ms-1 {% if unread_notifications_count == 0 %}d-none{% endif %}">
+                                    {{ unread_notifications_count }}
+                                </span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_administrator %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'admin_console' %}active{% endif %}" href="{% url 'core:admin_console' %}">
+                                <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Admin Console
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'help_guide' %}active{% endif %}" href="{% url 'core:help_guide' %}">
+                            <i class="bi bi-question-circle me-1" aria-hidden="true"></i>Guide
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-sm btn-outline-light" href="{% url 'core:profile' %}">
+                            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ user.name }}
+                        </a>
+                        <form method="post" action="{% url 'core:logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-light text-dark fw-semibold">
+                                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-sm btn-outline-light" href="{% url 'core:login' %}">Log In</a>
+                        <a class="btn btn-sm btn-ur-primary" href="{% url 'core:register' %}">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="container py-4 flex-grow-1">
+        {% if messages %}
+            <div class="mb-3" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Common location suggestions datalist -->
+    <datalist id="city-suggestions">
+        <option value="GIKI (Topi)">
+        <option value="Islamabad">
+        <option value="Rawalpindi">
+        <option value="Lahore">
+        <option value="Peshawar">
+        <option value="Faisalabad">
+        <option value="Multan">
+        <option value="Karachi">
+        <option value="Abbottabad">
+        <option value="Swabi">
+    </datalist>
+
+    <!-- GIKI Verified Info Modal (SRS 2.6, 4.2.3, SR-2, BR-12) -->
+    <div class="modal fade" id="gikiVerifiedInfoModal" tabindex="-1" aria-labelledby="gikiVerifiedModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="gikiVerifiedModalLabel">
+                        <i class="bi bi-patch-check-fill text-success me-2" aria-hidden="true"></i>What "GIKI Verified" Means
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">
+                        <strong>What it checks:</strong> An administrator reviewed this provider's community identity request
+                        (name, service type, and institutional/work email check) before enabling ride posting.
+                    </p>
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                        <strong>Important Notice:</strong> "GIKI Verified" is a community identity check only. It does
+                        <strong>not</strong> certify vehicle roadworthiness, driving credentials, or trip safety, and does not
+                        imply official institutional endorsement. Providers and travelers remain responsible for their trip.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ur-navy" data-bs-dismiss="modal">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Irreversible Action Confirmation Modal (SRS 3.1, 4.4.3, QA-3) -->
+    <div class="modal fade" id="unirideConfirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="confirmModalForm" method="post" action="" data-disable-on-submit="1">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="confirmModalTitle">Confirm Action</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="confirmModalBody" class="mb-3"></p>
+                        <div id="confirmModalReasonWrap" class="d-none">
+                            <label id="confirmModalReasonLabel" for="confirmModalReasonInput" class="form-label fw-semibold">Reason</label>
+                            <textarea id="confirmModalReasonInput" name="reason" class="form-control" rows="2" placeholder="Enter reason..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep as is</button>
+                        <button id="confirmModalSubmitBtn" type="submit" class="btn btn-danger">Confirm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="ur-footer py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+            <div>
+                <strong>UniRide (GIKI Ride-Share Hub)</strong> &middot; Student-led ride coordination tool (offline PKR payments only).
+            </div>
+            <div class="small">
+                Not an official institute-endorsed service &middot;
+                <a href="{% url 'core:help_guide' %}" class="text-decoration-none fw-semibold">User Guide &amp; Safety Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/uniride.js' %}"></script>
+</body>
+</html>

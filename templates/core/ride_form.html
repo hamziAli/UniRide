@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Amend Ride{% else %}Post a Ride{% endif %} — UniRide{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="ur-card p-4 p-md-5">
+            <h1 class="h3 fw-bold mb-1">{% if is_edit %}Amend Ride Listing{% else %}Post a New Ride{% endif %}</h1>
+            <p class="text-muted mb-4">
+                {% if is_edit %}
+                    Confirmed seats ({{ ride.confirmed_seats }}) cannot be undercut. Price changes apply only to new bookings.
+                {% else %}
+                    Publish a scheduled trip with clear pickup location, capacity, and whole-rupee fare per seat.
+                {% endif %}
+            </p>
+
+            <form method="post" novalidate data-disable-on-submit="1">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.origin.id_for_label }}" class="form-label fw-semibold">{{ form.origin.label }}</label>
+                        {{ form.origin }}
+                        {% if form.origin.errors %}
+                            <div class="text-danger small mt-1">{{ form.origin.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.destination.id_for_label }}" class="form-label fw-semibold">{{ form.destination.label }}</label>
+                        {{ form.destination }}
+                        {% if form.destination.errors %}
+                            <div class="text-danger small mt-1">{{ form.destination.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.pickup_choice.id_for_label }}" class="form-label fw-semibold">{{ form.pickup_choice.label }}</label>
+                        {{ form.pickup_choice }}
+                    </div>
+                    <div id="ride-pickup-custom-wrap" class="col-12 col-md-6 d-none">
+                        <label for="{{ form.pickup_custom.id_for_label }}" class="form-label fw-semibold">{{ form.pickup_custom.label }}</label>
+                        {{ form.pickup_custom }}
+                        {% if form.pickup_custom.errors %}
+                            <div class="text-danger small mt-1">{{ form.pickup_custom.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.departure.id_for_label }}" class="form-label fw-semibold">{{ form.departure.label }}</label>
+                        {{ form.departure }}
+                        {% if form.departure.errors %}
+                            <div class="text-danger small mt-1">{{ form.departure.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.vehicle_type.id_for_label }}" class="form-label fw-semibold">{{ form.vehicle_type.label }}</label>
+                        {{ form.vehicle_type }}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label for="{{ form.capacity.id_for_label }}" class="form-label fw-semibold">{{ form.capacity.label }}</label>
+                        {{ form.capacity }}
+                        <div class="form-text">Between 1 and {{ UNIRIDE_MAX_SEATS_CAPACITY }} seats.</div>
+                        {% if form.capacity.errors %}
+                            <div class="text-danger small mt-1">{{ form.capacity.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label for="{{ form.price_per_seat.id_for_label }}" class="form-label fw-semibold">{{ form.price_per_seat.label }}</label>
+                        {{ form.price_per_seat }}
+                        <div class="form-text">Displayed as "Rs. X / seat" (settled offline).</div>
+                        {% if form.price_per_seat.errors %}
+                            <div class="text-danger small mt-1">{{ form.price_per_seat.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-ur-primary px-4">
+                        {% if is_edit %}Save Changes{% else %}Publish Ride Listing{% endif %}
+                    </button>
+                    <a href="{% url 'core:provider_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
